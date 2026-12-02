@@ -33,12 +33,14 @@ nav:
       - Run locally: runtime/CLI.md
       - Call the API: runtime/API_USAGE.md
       - Configure a provider: runtime/PROVIDER_DEVELOPMENT.md
+      - Configure hybrid cloud and local providers: hybrid-providers.md
       - Deploy the Knowledge Agent: knowledge-agent.md
       - Deploy with Helm: helm/chart.md
       - Deploy with the Operator: operator/CUSTOM_RESOURCE.md
       - Manage deployments with trussiumctl: cli/index.md
       - Integrate MCP tools: runtime/MCP.md
       - Build an agent workflow: agent-workflows.md
+      - Build a coding & computer-use harness: agent-harness.md
       - Operate in production: runtime/HEALTH.md
   - Runtime:
       - Overview: runtime/index.md
