@@ -16,7 +16,15 @@ To run a **coding and computer-control agent** powered by both cloud and local m
 | **Trussium Runtime** | `trussium serve` or `docker run -p 9000:9000` | `trussium-helm` / `trussium-operator` (`ClusterIP` on port `9000`), managed with `trussiumctl` |
 | **Models** | Local Ollama / vLLM + cloud API keys via env vars | In-cluster vLLM/Ollama pods + cloud API keys in Kubernetes Secrets (`trussium-provider`) |
 | **Agent Harness** | Local process pointed at `TRUSSIUM_URL=http://127.0.0.1:9000` | Kubernetes Deployment pointed at `http://trussium.trussium-system.svc.cluster.local:9000` |
-| **Coding & Computer-Use Sandbox** | Local Docker container with mounted workspace | Isolated Kubernetes Pod with `NetworkPolicy` and resource limits |
+| **Coding & Computer-Use Sandbox** | Local Docker container (`Playwright`) or host-native `trussium-mcp-sandbox` (`DESKTOP_BACKEND=macos\|linux-x11\|linux-wayland\|windows`) | Isolated Kubernetes Pod (`Playwright` or `DESKTOP_BACKEND=linux-xvfb`) with `NetworkPolicy` and resource limits |
+
+## Native OS Desktop UI Drivers
+
+`trussium-mcp-sandbox` also exposes a unified `DesktopSession` protocol (`desktop_screenshot`, `desktop_click`, `desktop_type`, `desktop_hotkey`, `desktop_scroll`, `app_list_windows`, `app_focus`) so `trussium-agent-harness` stays OS-agnostic while controlling native apps:
+
+* **macOS (Host)**: `screencapture` + `cliclick` + `osascript` / Accessibility (requires Screen Recording and Accessibility permissions).
+* **Linux (Host or Cloud Pod)**: `scrot`/`xdotool`/`wmctrl` (X11), `grim`/`ydotool`/`wtype` (Wayland), or headless `linux-xvfb` inside Kubernetes Pods.
+* **Windows (Host)**: PowerShell + Win32 `SendInput` / .NET UI Automation.
 
 ## Safety Boundaries
 
