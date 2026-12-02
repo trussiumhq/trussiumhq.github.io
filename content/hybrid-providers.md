@@ -33,8 +33,9 @@ For providers with non-OpenAI APIs or dedicated capability packages, install and
 
 | Provider / Runner | Repository | Capability |
 | --- | --- | --- |
-| **Anthropic** | [`trussium-provider-anthropic`](https://github.com/trussiumhq/trussium-provider-anthropic) | `ChatCapability` (Messages API + SSE) |
-| **vLLM** | [`trussium-provider-vllm`](https://github.com/trussiumhq/trussium-provider-vllm) | `ChatCapability` (self-hosted vLLM) |
+| **Anthropic** | [`trussium-provider-anthropic`](https://github.com/trussiumhq/trussium-provider-anthropic) | `ChatCapability` (Messages API + SSE + vision) |
+| **Gemini** | [`trussium-provider-gemini`](https://github.com/trussiumhq/trussium-provider-gemini) | `ChatCapability` (Gemini API + vision + tool calls) |
+| **vLLM** | [`trussium-provider-vllm`](https://github.com/trussiumhq/trussium-provider-vllm) | `ChatCapability` (self-hosted vLLM + vision) |
 | **LibreTranslate** | [`trussium-provider-libretranslate`](https://github.com/trussiumhq/trussium-provider-libretranslate) | `TranslationCapability` |
 | **Piper** | [`trussium-provider-piper`](https://github.com/trussiumhq/trussium-provider-piper) | `SpeechCapability` (WAV TTS) |
 
