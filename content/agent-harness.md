@@ -6,8 +6,8 @@ To run a **coding and computer-control agent** powered by both cloud and local m
 
 1. **Trussium Runtime (Model & Policy Plane)**: Handles cloud + local model routing, retries/failover, rate limits, `ToolPolicyAdapter` authorization/approvals, and structured audit logging on port `9000`.
 2. **Agent Harness + Sandboxed MCP Server**:
-   * The **harness** (e.g., built with [`trussium-python`](https://github.com/trussiumhq/trussium-python)) owns the outer plan → act → observe loop, session history, and approval prompts.
-   * A **containerized MCP server** exposes typed coding (`read_file`, `edit_file`, `search`, `run_command`) and browser/computer-use (`navigate`, `click`, `type`, `screenshot`) tools over `POST /v1/mcp`, wired into Trussium via `RemoteMCPTool`.
+   * The **harness** ([`trussium-agent-harness`](https://github.com/trussiumhq/trussium-agent-harness), built with [`trussium-python`](https://github.com/trussiumhq/trussium-python)) owns the outer plan → act → observe loop, session history, per-step cloud/local model routing, and approval prompts (`--target local|kubernetes`).
+   * The **containerized MCP server** ([`trussium-mcp-sandbox`](https://github.com/trussiumhq/trussium-mcp-sandbox)) exposes typed coding (`read_file`, `write_file`, `edit_file`, `search_files`, `run_command`) and Playwright browser (`browser_navigate`, `browser_click`, `browser_type`, `browser_scroll`, `browser_screenshot`) tools over `POST /v1/mcp`, wired into Trussium via `RemoteMCPTool`.
 
 ## Local Machine vs. Kubernetes Topology
 
