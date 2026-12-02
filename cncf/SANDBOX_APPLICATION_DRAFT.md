@@ -44,15 +44,30 @@ Reusable open-source project, not a reference architecture or implementation.
 ## Project policies
 
 - Website: <https://trussiumhq.github.io>
+- Roadmap: <https://github.com/trussiumhq/trussium/blob/main/docs/ROADMAP.md>
 - Contributing guide: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/CONTRIBUTING.md>
 - Code of Conduct: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/CODE_OF_CONDUCT.md>
 - Governance: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/GOVERNANCE.md>
 - Maintainers: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/MAINTAINERS.md>
 - Security policy: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/SECURITY.md>
 
-## License
+**Roadmap context**
 
-The repositories in scope are licensed under Apache License 2.0.
+Trussium has delivered its core provider-neutral Python runtime (chat, embeddings,
+images, audio, reranking, translation, batches, videos, bounded workflows, and
+multimodal tool-calling), Kubernetes Operator (`TrussiumRuntime`), Helm chart
+(including optional `mcpSandbox`), Python/Go/TypeScript SDKs, Gemini provider
+plugin, containerized MCP coding/browser/OS sandbox (`trussium-mcp-sandbox`),
+and cross-platform agent harness (`trussium-agent-harness`). Next priorities
+include expanding community provider plugins, operator parity for `mcpSandbox`,
+and multi-maintainer onboarding under CNCF governance.
+
+## License & compliance
+
+- **License**: The repositories in scope are licensed under Apache License 2.0.
+- **Does the project name use "kube", "k8s", or another existing project's prefix/suffix?**: No.
+- **Will the project require a license exception?**: No.
+- **Does the project utilize any dependencies with licenses not on the allowlist or an approved exception?**: No. All repositories run automated dependency and license/vulnerability audits in GitHub Actions.
 
 ## Standards or specifications
 
@@ -66,6 +81,40 @@ platform will be a separate commercial offering and will not restrict
 Trussium’s open-source licensing, governance, contribution process, or public
 roadmap.
 
+**Dependency on paid cloud, community, and SaaS services or subscriptions**
+
+N/A. The core runtime, operator, Helm chart, SDKs, and MCP sandbox run locally
+or on any standard Kubernetes cluster without paid SaaS dependencies (optional
+cloud model providers require user-supplied API keys).
+
+## CNCF alignment
+
+**Why CNCF?**
+
+Contributing Trussium to the CNCF provides neutral governance, transparent
+community processes, and alignment with Kubernetes-native observability and
+deployment standards so adopters can rely on a vendor-neutral AI runtime
+boundary rather than proprietary SDKs or single-vendor gateways.
+
+**Benefit to the landscape**
+
+Trussium separates application logic, model providers, Kubernetes lifecycle
+management, and sandboxed agent/tool execution behind stable, OpenTelemetry-
+instrumented contracts, complementing existing CNCF infrastructure projects
+without coupling workloads to any specific LLM vendor.
+
+**Cloud native 'fit'**
+
+Trussium is built around declarative Kubernetes CRDs (`TrussiumRuntime`), an
+official Helm chart with strict schema validation and `NetworkPolicy` isolation,
+Prometheus metrics, OpenTelemetry tracing, and non-root containerized workloads.
+
+**Cloud native 'integration'**
+
+Trussium integrates with Kubernetes (`kind`-tested manifests, Operator, Helm),
+Prometheus (`ServiceMonitor` and portable alert rules), OpenTelemetry (`OTLP`
+trace export), and CNCF-friendly CI/security tooling (CodeQL, dependency audits).
+
 ## Adopters
 
 No adopters are publicly listed at this time.
@@ -74,5 +123,5 @@ No adopters are publicly listed at this time.
 
 - [x] Confirm all policy links resolve on the default branch.
 - [x] Confirm the project description and business-separation statement.
-- [ ] Complete any remaining CNCF Sandbox issue-form fields at submission time.
-- [ ] Submit through <https://github.com/cncf/sandbox/issues/new/choose>.
+- [ ] Fill maintainer contact email, signatory details, and legal/trademark checkboxes in the form.
+- [ ] Submit through <https://github.com/cncf/sandbox/issues/new?template=application.yml>.
