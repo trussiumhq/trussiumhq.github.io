@@ -37,6 +37,9 @@ Reusable open-source project, not a reference architecture or implementation.
 - <https://github.com/trussiumhq/trussium-operator>
 - <https://github.com/trussiumhq/trussium-helm>
 - <https://github.com/trussiumhq/trussiumhq.github.io>
+- <https://github.com/trussiumhq/trussium-provider-gemini>
+- <https://github.com/trussiumhq/trussium-mcp-sandbox>
+- <https://github.com/trussiumhq/trussium-agent-harness>
 
 ## Project policies
 
