@@ -45,11 +45,12 @@ Reusable open-source project, not a reference architecture or implementation.
 
 - Website: <https://trussiumhq.github.io>
 - Roadmap: <https://github.com/trussiumhq/trussium/blob/main/docs/ROADMAP.md>
-- Contributing guide: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/CONTRIBUTING.md>
-- Code of Conduct: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/CODE_OF_CONDUCT.md>
+- Contributing guide: <https://github.com/trussiumhq/trussium/blob/main/CONTRIBUTING.md>
+- Code of Conduct: <https://github.com/trussiumhq/trussium/blob/main/CODE_OF_CONDUCT.md>
 - Governance: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/GOVERNANCE.md>
-- Maintainers: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/MAINTAINERS.md>
-- Security policy: <https://github.com/trussiumhq/trussiumhq.github.io/blob/main/SECURITY.md>
+- Maintainers: <https://github.com/trussiumhq/trussium/blob/main/MAINTAINERS.md>
+- Security policy: <https://github.com/trussiumhq/trussium/blob/main/SECURITY.md>
+- Adopters: <https://github.com/trussiumhq/trussium/blob/main/ADOPTERS.md>
 
 **Roadmap context**
 
@@ -76,10 +77,12 @@ specification.
 
 ## Business product or service separation
 
-Trussium is the vendor-neutral open-source upstream project. A future hosted
-platform will be a separate commercial offering and will not restrict
-Trussium’s open-source licensing, governance, contribution process, or public
-roadmap.
+Trussium is the vendor-neutral open-source upstream project, licensed under
+Apache License 2.0 with no contributor license agreement (CLA) or proprietary
+feature gating. Any future commercial hosted platform (`trussium-cloud`) will be
+operated as a separate product/repository outside CNCF scope and will consume
+Trussium solely through its public APIs and containers without restricting
+Trussium’s open-source licensing, roadmap, or multi-vendor maintainer governance.
 
 **Dependency on paid cloud, community, and SaaS services or subscriptions**
 
