@@ -72,7 +72,7 @@ No adopters are publicly listed at this time.
 
 ## Submission checklist
 
-- [ ] Confirm all policy links resolve on the default branch.
-- [ ] Confirm the project description and business-separation statement.
+- [x] Confirm all policy links resolve on the default branch.
+- [x] Confirm the project description and business-separation statement.
 - [ ] Complete any remaining CNCF Sandbox issue-form fields at submission time.
 - [ ] Submit through <https://github.com/cncf/sandbox/issues/new/choose>.
