@@ -22,6 +22,7 @@ To run a **coding and computer-control agent** powered by both cloud and local m
 
 `trussium-agent-harness` ships both a local Web UI (`trussium-agent ui`) and a cross-platform **Tauri v2 Native Desktop App** (`desktop/`):
 
+* **Conversation Sessions & Multi-Subagent Delegation**: Persist multi-turn conversation history in SQLite (`GET/POST /api/sessions`, `GET /api/sessions/{id}/messages`) and delegate concurrent subtasks via `delegate_subagent(role, goal, model?)` with live `subagent_started` / `subagent_completed` SSE events and per-subagent model cards in the Workspace UI.
 * **Projects & Settings Persistence**: SQLite-backed project folder linking (using the native OS directory picker in the Tauri desktop app) and runtime configuration (`TRUSSIUM_URL`, `MCP_SANDBOX_URL`, `coding_model`, `vision_model`, `fallback_model`, `DESKTOP_BACKEND`, `SCREENSHOT_MAX_DIM`, `approval_mode`).
 * **Auto Model Switching & UI Dropdowns**: Select `auto` or a specific discovered model directly from the **Workspace** bar, **Projects**, or **Settings** dropdowns. When set to `auto`, the harness selects role-appropriate models (`coding` vs. `vision`/`browser`) and automatically switches to `fallback_model` (emitting a `model_switched` SSE event) on provider errors, timeouts, or repeated invalid tool-call output.
 * **Native Installers**: Tagged releases (`v*`) build and publish macOS (`.dmg`/`.app`), Windows (`.msi`/`.exe`), and Linux (`.AppImage`/`.deb`) installers via `.github/workflows/release-desktop.yml`.
