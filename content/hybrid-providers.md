@@ -33,6 +33,10 @@ trussium serve
 
 You can also use nested environment variables (`TRUSSIUM_PROVIDER__NAME=gemini` and `GEMINI_API_KEY` or `GOOGLE_API_KEY`). For custom runtime composition, register `GeminiChatCapability` directly following the [Provider Development Guide](runtime/PROVIDER_DEVELOPMENT.md).
 
+### Auto Multi-Provider Routing (Ollama + Gemini + OpenAI)
+
+To serve local Ollama models and cloud Gemini/OpenAI models simultaneously from one `trussium serve` instance, set `TRUSSIUM_PROVIDER='{"name":"auto"}'` (or `TRUSSIUM_PROVIDER__NAME=auto`). Requests for `gemini-*` (or `gemini/<model>`) route to Gemini, `gpt-*`/`o1*`/`o3*`/`o4*` (or `openai/<model>`) route to OpenAI, and all other models (or `ollama/<model>`) route to local Ollama.
+
 ## Standalone provider adapters
 
 For providers with non-OpenAI APIs or dedicated capability packages, install and register the standalone adapter explicitly in your runtime composition:
