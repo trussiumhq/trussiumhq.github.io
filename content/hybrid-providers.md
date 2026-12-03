@@ -21,11 +21,17 @@ export TRUSSIUM_PROVIDER__NAME=ollama
 export TRUSSIUM_PROVIDER__BASE_URL=http://127.0.0.1:11434/v1
 ```
 
-### Google Gemini (OpenAI-compatible endpoint)
+### Google Gemini
 
-While a dedicated `trussium-provider-gemini` adapter is not yet published, Gemini models can be used through Google's OpenAI-compatible endpoint by configuring `TRUSSIUM_PROVIDER__NAME=openai` with the Gemini OpenAI-compatible base URL and your Gemini API key injected via environment variables or a Kubernetes Secret.
+With [`trussium-provider-gemini`](https://github.com/trussiumhq/trussium-provider-gemini) installed alongside `trussium`, configure Gemini directly via `TRUSSIUM_PROVIDER` and `GEMINI_API_KEY`:
 
-For native Gemini-only features outside the OpenAI-compatible surface, implement a `Provider` + `ChatCapability` adapter following the [Provider Development Guide](runtime/PROVIDER_DEVELOPMENT.md).
+```bash
+export TRUSSIUM_PROVIDER='{"name":"gemini","default_model":"gemini-3.5-flash-lite"}'
+export GEMINI_API_KEY=replace-with-a-secret
+trussium serve
+```
+
+You can also use nested environment variables (`TRUSSIUM_PROVIDER__NAME=gemini` and `GEMINI_API_KEY` or `GOOGLE_API_KEY`). For custom runtime composition, register `GeminiChatCapability` directly following the [Provider Development Guide](runtime/PROVIDER_DEVELOPMENT.md).
 
 ## Standalone provider adapters
 
