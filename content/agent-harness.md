@@ -1,5 +1,7 @@
 # Coding and Computer-Use Agent Harness Architecture
 
+Trussium is a **Cloud-Native AI Runtime & Local-First Agent Harness** ecosystem: `trussium` provides the cloud-native runtime, `trussium-agent-harness` provides the local-first desktop/web harness, and `trussium-cloud` provides the managed control plane.
+
 Trussium's [Agent Runtime contract](runtime/AGENT_RUNTIME.md) intentionally provides a **bounded, policy-gated execution plane** (`POST /v1/tools/executions`, `POST /v1/workflows/executions`, `RemoteMCPTool`, and `ToolPolicyAdapter`). It does not embed an autonomous replanning loop, agent memory, or unrestricted shell/host access.
 
 To run a **coding and computer-control agent** powered by both cloud and local models, compose two decoupled layers on top of the Trussium runtime:
