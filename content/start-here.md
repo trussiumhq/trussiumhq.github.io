@@ -58,9 +58,25 @@ trussium serve
 ```
 
 The harness serves its UI at `http://127.0.0.1:8787` and can connect to the
-runtime at port `9000`. Filesystem, shell, and browser
-tools are optional: configure the separate [MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
-and review its security boundaries before enabling tools.
+runtime at port `9000`.
+
+### Enable tool execution
+
+Chat and model-only workflows do not require the MCP Sandbox. Agent runs that
+use filesystem, shell, browser, or other MCP tools require the separately
+installed [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox):
+
+```bash
+git clone https://github.com/trussiumhq/trussium-mcp-sandbox.git
+cd trussium-mcp-sandbox
+mkdir -p workspace
+MCP_SANDBOX_TOKEN=dev-sandbox-token docker compose up --build
+```
+
+In Harness Settings, set the MCP endpoint to
+`http://127.0.0.1:8080/v1/mcp` and configure the same token. The Harness does
+not install or start the Sandbox. Review the Sandbox security boundaries and
+keep approvals enabled before allowing tool calls.
 
 ## What is available
 
