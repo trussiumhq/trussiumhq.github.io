@@ -1,0 +1,54 @@
+# Trussium Agent Harness
+
+![Trussium logo](assets/trussium-logo.svg){ width="96" }
+
+Trussium Agent Harness is a local-first workspace for conversations and agent
+runs. It connects the user interface to the Trussium runtime and optional
+services such as a local model provider or MCP sandbox.
+
+## What it does
+
+- Organizes work into projects, sessions, and persistent conversation history.
+- Discovers available models and lets users select provider, model, vision, and
+  reasoning options supported by that model.
+- Shows run progress, steps, usage reported by the runtime, approvals, and
+  errors alongside each conversation.
+- Supports text and image attachments, Markdown responses, and highlighted
+  code output.
+- Connects to local, cloud, or Kubernetes Trussium runtime targets.
+- Connects to a separate MCP sandbox for approved filesystem and command tools.
+- Offers a browser UI and a Tauri desktop shell. The desktop shell connects to
+  a running harness service; it does not bundle the Python runtime or model
+  services.
+
+## Architecture
+
+The harness owns the user workspace, session persistence, and agent interaction
+loop. The Trussium runtime handles model requests and runtime policy. Tool
+execution is delegated to the configured MCP sandbox, and local inference can
+be provided by Ollama. These components can run on one machine or across a
+managed deployment, depending on the configured target.
+
+The harness web service listens on port `8787` by default. The local runtime
+defaults to port `9000`, the MCP sandbox to `8080`, and Ollama to `11434`.
+Provider credentials and target URLs are configured in the harness Settings.
+
+## Run it
+
+Follow the [harness README](https://github.com/trussiumhq/trussium-agent-harness#readme)
+for development setup, and the [self-hosted deployment guide](https://github.com/trussiumhq/trussium-agent-harness/blob/main/docs/SELF_HOSTED_DEPLOYMENT.md)
+for deployment guidance.
+
+Download source and hosted UI bundles from the
+[latest stable release](https://github.com/trussiumhq/trussium-agent-harness/releases/latest).
+Native installer availability and trust status vary by platform and release.
+Checksums and GitHub provenance help verify integrity and build origin, but do
+not mean an installer has platform code signing. macOS signing/notarization is
+not configured yet; Windows is withheld from stable releases until SignPath is
+configured. Unsigned desktop previews are available separately for testing.
+
+## Related Trussium components
+
+- [Trussium runtime](https://github.com/trussiumhq/trussium)
+- [MCP sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
+- [Trussium Cloud](https://trussiumhq.com)

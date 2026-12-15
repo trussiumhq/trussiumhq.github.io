@@ -1,48 +1,53 @@
-# Coding and Computer-Use Agent Harness Architecture
+# Agent Harness architecture
 
-Trussium is a **Cloud-Native AI Runtime & Local-First Agent Harness** ecosystem: `trussium` provides the cloud-native runtime, `trussium-agent-harness` provides the local-first desktop/web harness, and `trussium-cloud` provides the managed control plane.
+Trussium Agent Harness is the local-first workspace for configuring models and
+providers, organizing projects and sessions, and reviewing agent runs. It is a
+separate application from the Trussium Runtime. The harness coordinates the
+user experience and session state; the runtime handles model requests and
+runtime policy.
 
-Trussium's [Agent Runtime contract](runtime/AGENT_RUNTIME.md) intentionally provides a **bounded, policy-gated execution plane** (`POST /v1/tools/executions`, `POST /v1/workflows/executions`, `RemoteMCPTool`, and `ToolPolicyAdapter`). It does not embed an autonomous replanning loop, agent memory, or unrestricted shell/host access.
+## Components
 
-To run a **coding and computer-control agent** powered by both cloud and local models, compose two decoupled layers on top of the Trussium runtime:
-
-1. **Trussium Runtime (Model & Policy Plane)**: Handles cloud + local model routing, retries/failover, rate limits, `ToolPolicyAdapter` authorization/approvals, and structured audit logging on port `9000`.
-2. **Agent Harness + Sandboxed MCP Server**:
-   * The **harness** ([`trussium-agent-harness`](https://github.com/trussiumhq/trussium-agent-harness), built with [`trussium-python`](https://github.com/trussiumhq/trussium-python)) owns the outer plan → act → observe loop, session history, per-step cloud/local model routing, goal-mode tool scoping (`CODING_TOOLS` vs. browser/desktop tools), and approval prompts (`--target local|kubernetes`).
-   * The **containerized MCP server** ([`trussium-mcp-sandbox`](https://github.com/trussiumhq/trussium-mcp-sandbox)) exposes typed coding (`read_file`, `write_file`, `edit_file`, `search_files`, `run_command`), Playwright browser (`browser_navigate`, `browser_click`, `browser_click_at`, `browser_type`, `browser_type_text`, `browser_press_key`, `browser_scroll`, `browser_back`, `browser_forward`, `browser_screenshot`, plus live CDP screencast `WS /v1/browser/stream`), and native desktop tools over `POST /v1/mcp`, wired into Trussium via `RemoteMCPTool`.
-
-## Local Machine vs. Kubernetes Topology
-
-| Layer | Local Machine (Linux / macOS / Windows) | Cloud (Kubernetes) |
+| Component | Responsibility | Status |
 | --- | --- | --- |
-| **Trussium Runtime** | `trussium serve` or `docker run -p 9000:9000` | `trussium-helm` / `trussium-operator` (`ClusterIP` on port `9000`), managed with `trussiumctl` |
-| **Models** | Local Ollama / vLLM + cloud API keys via env vars | In-cluster vLLM/Ollama pods + cloud API keys in Kubernetes Secrets (`trussium-provider`) |
-| **Agent Harness** | Local process pointed at `TRUSSIUM_URL=http://127.0.0.1:9000` | Kubernetes Deployment pointed at `http://trussium.trussium-system.svc.cluster.local:9000` |
-| **Coding & Computer-Use Sandbox** | Local Docker container (`Playwright`) or host-native `trussium-mcp-sandbox` (`DESKTOP_BACKEND=macos\|linux-x11\|linux-wayland\|windows`) | Isolated Kubernetes Pod (`Playwright` or `DESKTOP_BACKEND=linux-xvfb`) with `NetworkPolicy` and resource limits |
+| Agent Harness | Web UI, local service, projects, sessions, run status, and approval prompts | Available for local use |
+| Trussium Runtime | Provider-neutral model and capability APIs | Open source; see the [runtime docs](runtime/index.md) |
+| MCP Sandbox | Optional filesystem, command, and browser tools | Separate service; tools require explicit configuration and approval policy |
+| Ollama | Optional local model service | User-operated; not bundled with the harness |
+| Trussium Cloud | Account and hosted control-plane features | Under development; availability is limited and features may be experimental |
 
-## Desktop App, Web UI & Internal Browser
+The harness service listens on port `8787` by default, the runtime on `9000`,
+the MCP Sandbox on `8080`, and Ollama on `11434`. These services may run on
+different machines if their network and authentication settings permit it.
+The desktop shell connects to a harness service; it does not bundle the Python
+backend, runtime, sandbox, or model services.
 
-`trussium-agent-harness` ships both a local Web UI (`trussium-agent ui`) and a cross-platform **Tauri v2 Native Desktop App** (`desktop/`) with a **full-screen 3-pane layout** (`100vw` × `100vh`, `1px` hairline dividers, collapsible left sidebar for `+ New Conversation` / `workspace` / `projects` / `settings`, center chat-like conversation with compact `<details>`/`<summary>` dropdowns and inline composer, and collapsible right **Internal Browser** pane):
+## Data and provider configuration
 
-* **Conversation Sessions & Multi-Subagent Delegation**: Persist multi-turn conversation history in SQLite (`GET/POST /api/sessions`, `GET /api/sessions/{id}/messages`) and delegate concurrent subtasks via `delegate_subagent(role, goal, model?)` with live `subagent_started` / `subagent_completed` SSE events and per-subagent model cards in the Workspace UI.
-* **Projects & Settings Persistence**: SQLite-backed project folder linking (using the native OS directory picker in the Tauri desktop app) and runtime configuration (`TRUSSIUM_URL`, `MCP_SANDBOX_URL`, `coding_model`, `vision_model`, `fallback_model`, `DESKTOP_BACKEND`, `SCREENSHOT_MAX_DIM`, `approval_mode`).
-* **Auto Model Switching & UI Dropdowns**: Select `auto` or a specific discovered model directly from the **Workspace** composer, **Projects**, or **Settings** dropdowns. When set to `auto`, the harness selects role-appropriate models (`coding` vs. `vision`/`browser`) and automatically switches to `fallback_model` (emitting a `model_switched` SSE event) on provider errors, timeouts, or repeated invalid tool-call output.
-* **Native Installers**: Tagged releases (`v*`) build and publish universal macOS (`.dmg` for both Intel `x86_64` and Apple Silicon `arm64`), Windows (`.msi`/`.exe`), and Linux (`.AppImage`/`.deb`) installers plus dot-normalized `SHA256SUMS-*.txt` checksums via `.github/workflows/release-desktop.yml`.
-* **Interactive Internal Browser & Human Takeover**:
-  * Navigate (`POST /api/browser/navigate`), click anywhere on the viewport (`POST /api/browser/click` → `browser_click_at`), type or send keys (`POST /api/browser/type` → `browser_type_text` / `browser_press_key`), scroll, and step **Back / Forward** in the same Playwright session used by the agent.
-  * **Live CDP Screencast**: Toggle **Live: On/Off** to stream real-time JPEG frames from `trussium-mcp-sandbox` (`WS /v1/browser/stream` relayed through `WS /api/browser/stream`), with automatic screenshot fallback.
-  * **Take Control / Resume Agent**: Pause an active run (`POST /api/runs/{run_id}/pause`), interact manually in the Internal Browser (e.g., login or 2FA), and resume (`POST /api/runs/{run_id}/resume`) with session cookies intact.
+The harness stores local projects, sessions, and settings in SQLite. Provider
+credentials and service addresses are configured in the harness or its runtime
+configuration. Local Ollama requires a separately running Ollama service.
+Cloud providers require credentials supplied by the user or an appropriately
+configured runtime. Do not commit provider keys to a repository.
 
-## Native OS Desktop UI Drivers
+## Safety boundaries
 
-`trussium-mcp-sandbox` also exposes a unified `DesktopSession` protocol (`desktop_screenshot`, `desktop_click`, `desktop_type`, `desktop_hotkey`, `desktop_scroll`, `app_list_windows`, `app_focus`) so `trussium-agent-harness` stays OS-agnostic while controlling native apps:
+Tool execution is optional and separate from model inference. The runtime and
+MCP Sandbox must be configured explicitly; filesystem, shell, browser, and
+desktop actions should use the intended workspace boundary and approval
+settings. Do not expose a local service to the public internet without adding
+appropriate authentication, TLS, and network controls.
 
-* **macOS (Host)**: `screencapture` + `cliclick` + `osascript` / Accessibility (requires Screen Recording and Accessibility permissions).
-* **Linux (Host or Cloud Pod)**: `scrot`/`xdotool`/`wmctrl` (X11), `grim`/`ydotool`/`wtype` (Wayland), or headless `linux-xvfb` inside Kubernetes Pods.
-* **Windows (Host)**: PowerShell + Win32 `SendInput` / .NET UI Automation.
+## Install and develop
 
-## Safety Boundaries
+- [Harness README and local setup](https://github.com/trussiumhq/trussium-agent-harness#readme)
+- [Self-hosted deployment guide](https://github.com/trussiumhq/trussium-agent-harness/blob/main/docs/SELF_HOSTED_DEPLOYMENT.md)
+- [Downloads](https://trussiumhq.com/download)
+- [Releases and platform availability](https://github.com/trussiumhq/trussium-agent-harness/releases)
 
-* **Explicit allow-lists & schemas**: Register every tool with strict Pydantic input validation; never expose raw host shell or filesystem access from the runtime process.
-* **Human-in-the-loop approvals**: Use `ToolPolicyAdapter` (`approval_required`) to gate side-effecting actions such as file writes, shell commands, or form submissions.
-* **Cross-platform consistency**: Running the coding and browser tools inside a Linux container (Docker locally, Pods in Kubernetes) keeps tool behavior identical across Linux, macOS, Windows, and cloud clusters.
+Native installers and their verification state vary by release and platform.
+Checksums and GitHub build provenance establish artifact integrity and build
+origin; they are not equivalent to operating-system code signing. Check the
+specific release notes and the [release signing guide](https://github.com/trussiumhq/trussium-agent-harness/blob/main/docs/RELEASE_SIGNING.md)
+for current signing and notarization status. Unsigned previews are published
+separately for testing.
