@@ -29,6 +29,9 @@ def copy_markdown(
             "../examples/",
             "examples/",
             "../templates/",
+            "../../config/",
+            "../config/",
+            "config/",
         ):
             text = re.sub(
                 rf"\]\({re.escape(prefix)}([^)#]+)(#[^)]+)?\)",
