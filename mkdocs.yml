@@ -105,6 +105,7 @@ nav:
       - Overview: operator/index.md
       - Architecture: operator/architecture.md
       - Custom resource: operator/CUSTOM_RESOURCE.md
+      - Accelerator-aware model serving: operator/ACCELERATOR_SERVING.md
       - Reconciliation: operator/RECONCILIATION.md
       - Production runtime: operator/PRODUCTION_RUNTIME.md
       - Status and events: operator/STATUS_AND_EVENTS.md
