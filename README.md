@@ -4,10 +4,10 @@
   <img src="content/assets/trussium-logo.svg" alt="Trussium logo" width="144">
 </p>
 
-The Trussium public website and documentation portal:
+The Trussium public documentation portal and project materials:
 
-- <https://trussiumhq.github.io>
-- <https://docs.trussiumhq.com>
+- <https://docs.trussiumhq.com> (canonical)
+- <https://trussiumhq.github.io> (GitHub Pages address)
 
 This repository contains the public Trussium site, product documentation,
 deployment guides, architecture references, and CNCF project material.
@@ -52,10 +52,10 @@ The `main` branch is deployed automatically through GitHub Pages using
 The deployment assembles upstream documentation, builds the MkDocs site,
 preserves the custom-domain `CNAME` file, and publishes the result.
 
-Production documentation:
+Production documentation (canonical):
 
 - <https://docs.trussiumhq.com>
-- <https://trussiumhq.github.io>
+- <https://trussiumhq.github.io> (mirror)
 
 ## Repository structure
 

@@ -2,12 +2,12 @@
 
 ![Trussium logo](assets/trussium-logo.svg){ width="156" }
 
-## Cloud-native runtime for AI applications
+## Provider-neutral AI runtime for hosted APIs and self-hosted models
 
-Trussium is a provider-neutral runtime for operating AI capabilities across
-hosted providers and private models. It gives applications one HTTP API and
-one operational contract while allowing providers, models, and deployment
-environments to change independently.
+Trussium gives applications one API across hosted model providers and
+self-hosted infrastructure, reducing dependence on provider-specific SDKs.
+Run locally or deploy the runtime on Kubernetes, and keep provider and
+deployment choices flexible as your application evolves.
 
 The runtime is designed for teams that need normalized capability responses,
 request correlation, streaming support, health and readiness checks, metrics,
@@ -29,6 +29,10 @@ Every integration follows the same provider-neutral request lifecycle:
 ![Trussium request lifecycle](assets/trussium-request-lifecycle.svg)
 
 ## Project components
+
+See the [project map and status](project-status.md) for current availability,
+planned features, and how the components fit together. To try the project,
+follow the [getting-started path](start-here.md).
 
 ### Runtime
 
@@ -52,6 +56,22 @@ operational deployment.
 The chart installs the runtime workload. It does not install the Kubernetes
 Operator; the Operator is a separate project for teams that want
 `TrussiumRuntime` custom resources and reconciliation.
+
+### Agent Harness
+
+The [Trussium Agent Harness](https://github.com/trussiumhq/trussium-agent-harness)
+is a local-first workspace for configuring providers, managing projects and
+sessions, and reviewing agent runs. It connects to a separately running
+Trussium Runtime and optional tools; it does not bundle model services.
+Download availability and installer verification status are release-specific.
+
+### Trussium Cloud
+
+The [Trussium Cloud website](https://trussiumhq.com) hosts the product portal
+and download page. Cloud capabilities are under development; the public pricing
+page currently offers Free only. Paid plans and managed inference are not
+launched. See the [project status](project-status.md) before relying on roadmap
+items.
 
 ### trussiumctl CLI
 

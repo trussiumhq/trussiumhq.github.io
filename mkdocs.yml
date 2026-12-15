@@ -1,6 +1,6 @@
 site_name: Trussium
 site_description: Cloud-native, provider-neutral runtime for AI applications.
-site_url: https://trussiumhq.github.io/
+site_url: https://docs.trussiumhq.com/
 repo_url: https://github.com/trussiumhq
 repo_name: trussiumhq
 docs_dir: site-docs
@@ -30,6 +30,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Task guides:
+      - Start here: start-here.md
+      - Project map and status: project-status.md
       - Run locally: runtime/CLI.md
       - Call the API: runtime/API_USAGE.md
       - Configure a provider: runtime/PROVIDER_DEVELOPMENT.md
@@ -41,6 +43,7 @@ nav:
       - Integrate MCP tools: runtime/MCP.md
       - Build an agent workflow: agent-workflows.md
       - Build a coding & computer-use harness: agent-harness.md
+      - Trussium Agent Harness: harness-product.md
       - Operate in production: runtime/HEALTH.md
   - Runtime:
       - Overview: runtime/index.md
