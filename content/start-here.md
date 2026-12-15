@@ -16,11 +16,14 @@ the other services only when your workflow needs them.
 
 ## 2. Run the runtime locally
 
-Install the runtime and start it on the default local address:
+PyPI installation is not available yet. Install from the source repository with
+Python 3.12+ and `uv`:
 
 ```bash
-python -m pip install trussium
-trussium serve
+git clone https://github.com/trussiumhq/trussium.git
+cd trussium
+uv sync
+uv run trussium serve
 ```
 
 The API listens on `http://127.0.0.1:9000`. Check readiness:
