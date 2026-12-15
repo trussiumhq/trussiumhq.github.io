@@ -38,6 +38,21 @@ desktop actions should use the intended workspace boundary and approval
 settings. Do not expose a local service to the public internet without adding
 appropriate authentication, TLS, and network controls.
 
+## Tool-enabled setup
+
+Start the separate MCP Sandbox before using filesystem, shell, browser, or
+other MCP tools:
+
+```bash
+mkdir -p workspace
+MCP_SANDBOX_TOKEN=dev-sandbox-token docker compose up --build
+```
+
+Configure the Harness MCP endpoint as
+`http://127.0.0.1:8080/v1/mcp` and use the same token. Chat and model-only
+workflows can run without the Sandbox; tool calls require it to be running and
+approved.
+
 ## Install and develop
 
 - [Harness README and local setup](https://github.com/trussiumhq/trussium-agent-harness#readme)
