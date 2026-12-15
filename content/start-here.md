@@ -14,16 +14,13 @@ the other services only when your workflow needs them.
   [Operator](operator/index.md) if you want Kubernetes custom resources and
   reconciliation.
 
-## 2. Run the runtime locally
+## 2. Install and run the runtime
 
-PyPI installation is not available yet. Install from the source repository with
-Python 3.12+ and `uv`:
+Install the runtime from PyPI with Python 3.12 or newer:
 
 ```bash
-git clone https://github.com/trussiumhq/trussium.git
-cd trussium
-uv sync
-uv run trussium serve
+python -m pip install --upgrade trussium
+python -m trussium
 ```
 
 The API listens on `http://127.0.0.1:9000`. Check readiness:
@@ -33,7 +30,8 @@ curl http://127.0.0.1:9000/health/ready
 ```
 
 See [runtime installation and CLI details](runtime/CLI.md) for supported
-Python versions, configuration, and container alternatives.
+Python versions, configuration, source installation, and container
+alternatives.
 
 ## 3. Connect one model provider
 
@@ -52,7 +50,15 @@ the runtime connects to the configured provider.
 ## 5. Add the Harness or tools when needed
 
 The Harness provides projects, sessions, provider settings, and run review. It
-can connect to the local runtime at port `9000`. Filesystem, shell, and browser
+is available as a Python package for Python 3.12 or newer:
+
+```bash
+python -m pip install --upgrade trussium-agent-harness
+trussium serve
+```
+
+The harness serves its UI at `http://127.0.0.1:8787` and can connect to the
+runtime at port `9000`. Filesystem, shell, and browser
 tools are optional: configure the separate [MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
 and review its security boundaries before enabling tools.
 
