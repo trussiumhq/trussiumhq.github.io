@@ -40,6 +40,11 @@ jobs:
         with:
           repository: trussiumhq/trussiumctl
           path: upstream/cli
+      - name: Check out Agent Harness documentation
+        uses: actions/checkout@v7
+        with:
+          repository: trussiumhq/trussium-agent-harness
+          path: upstream/harness
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -53,6 +58,7 @@ jobs:
           --operator upstream/operator
           --helm upstream/helm
           --cli upstream/cli
+          --harness upstream/harness
       - name: Build site
         run: mkdocs build --strict
       - name: Set custom domain

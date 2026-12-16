@@ -89,12 +89,46 @@ def add_runtime_architecture_overview() -> None:
         document.write_text(text.replace(marker, overview, 1), encoding="utf-8")
 
 
+def copy_harness(source_root: Path) -> None:
+    """Publish the Harness README and user-facing guides in the unified portal."""
+    destination = SITE / "harness"
+    destination.mkdir(parents=True, exist_ok=True)
+    source_url = "https://github.com/trussiumhq/trussium-agent-harness"
+    copy_markdown(
+        source_root / "README.md",
+        destination / "index.md",
+        {
+            "![Trussium logo](assets/trussium-logo.svg)": "![Trussium logo](../assets/trussium-logo.svg)",
+        },
+        source_url,
+    )
+
+    # Publish product guides that help users install, operate, and understand
+    # release trust. Design references and implementation-status snapshots stay
+    # in the source repository rather than the product navigation.
+    for filename in (
+        "SELF_HOSTED_DEPLOYMENT.md",
+        "FLEET_AND_OBSERVABILITY.md",
+        "CLI.md",
+        "RELEASE_SIGNING.md",
+        "PYPI_PUBLISHING.md",
+    ):
+        replacements = {"../README.md": "index.md"}
+        copy_markdown(
+            source_root / "docs" / filename,
+            destination / filename,
+            replacements=replacements,
+            source_url=source_url,
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--operator", type=Path, required=True)
     parser.add_argument("--helm", type=Path, required=True)
     parser.add_argument("--cli", type=Path, required=True)
+    parser.add_argument("--harness", type=Path, required=True)
     arguments = parser.parse_args()
 
     if SITE.exists():
@@ -145,6 +179,7 @@ def main() -> None:
         {"(LICENSE)": "(https://github.com/trussiumhq/trussiumctl/blob/main/LICENSE)"},
         "https://github.com/trussiumhq/trussiumctl",
     )
+    copy_harness(arguments.harness)
 
 
 if __name__ == "__main__":

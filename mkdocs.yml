@@ -43,7 +43,6 @@ nav:
       - Integrate MCP tools: runtime/MCP.md
       - Build an agent workflow: agent-workflows.md
       - Build a coding & computer-use harness: agent-harness.md
-      - Trussium Agent Harness: harness-product.md
       - Operate in production: runtime/HEALTH.md
   - Runtime:
       - Overview: runtime/index.md
@@ -128,6 +127,14 @@ nav:
       - Chart values: helm/chart.md
       - Release operations: helm/RELEASES.md
       - Roadmap: helm/ROADMAP.md
+  - Agent Harness:
+      - Overview: harness/index.md
+      - Product architecture: harness-product.md
+      - Self-hosted deployment: harness/SELF_HOSTED_DEPLOYMENT.md
+      - Fleet computer use: harness/FLEET_AND_OBSERVABILITY.md
+      - Terminal UI: harness/CLI.md
+      - Desktop release trust: harness/RELEASE_SIGNING.md
+      - PyPI publishing: harness/PYPI_PUBLISHING.md
   - trussiumctl CLI:
       - Overview: cli/index.md
       - Release verification: cli/RELEASE.md
