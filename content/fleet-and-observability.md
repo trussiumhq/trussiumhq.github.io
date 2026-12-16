@@ -5,7 +5,32 @@ description: Run a GPU/CPU hub workstation to control remote workstations secure
 
 # Fleet Control & Self-Hosted Observability
 
-Trussium supports a **Hub-and-Spoke** architecture where your primary GPU/CPU workstation acts as the central control terminal (`trussium` + `trussium-agent-harness`) and controls remote workstations running `trussium-mcp-sandbox`.
+Trussium supports a **Hub-and-Spoke** architecture where your primary GPU/CPU workstation acts as the central control terminal (`trussium` + `trussium-agent-harness`) and controls remote workstations running `trussium-mcp-sandbox`. Remote devices **do not** need the agent harness, UI, or LLM keys installed.
+
+```mermaid
+flowchart LR
+  subgraph HUB["Hub Workstation (GPU / CPU)"]
+    UI["trussium-agent-harness (UI + /api/nodes)"]
+    RT["trussium (LLM + FleetRegistry)"]
+    OBS["Prometheus + Tempo + Grafana"]
+    UI --> RT
+    UI -. "/metrics & OTLP" .-> OBS
+    RT -. "/metrics & OTLP" .-> OBS
+  end
+
+  subgraph N1["Remote Device 1 (Linux / GPU)"]
+    S1["trussium-mcp-sandbox (:8080)"]
+  end
+
+  subgraph N2["Remote Device 2 (macOS / Laptop)"]
+    S2["trussium-mcp-sandbox (:8080)"]
+  end
+
+  RT -- "MCP + SANDBOX_NODE_TOKEN (LAN / Tailscale)" --> S1
+  RT -- "MCP + SANDBOX_NODE_TOKEN (LAN / Tailscale)" --> S2
+  S1 -. "/metrics" .-> OBS
+  S2 -. "/metrics" .-> OBS
+```
 
 ## 1. Remote Workstation Setup
 
