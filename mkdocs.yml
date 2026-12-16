@@ -42,7 +42,6 @@ nav:
       - Manage deployments with trussiumctl: cli/index.md
       - Integrate MCP tools: runtime/MCP.md
       - Build an agent workflow: agent-workflows.md
-      - Build a coding & computer-use harness: agent-harness.md
       - Operate in production: runtime/HEALTH.md
   - Runtime:
       - Overview: runtime/index.md
@@ -130,6 +129,7 @@ nav:
   - Agent Harness:
       - Overview: harness/index.md
       - Product architecture: harness-product.md
+      - Architecture and local setup: agent-harness.md
       - Self-hosted deployment: harness/SELF_HOSTED_DEPLOYMENT.md
       - Fleet computer use: harness/FLEET_AND_OBSERVABILITY.md
       - Terminal UI: harness/CLI.md
