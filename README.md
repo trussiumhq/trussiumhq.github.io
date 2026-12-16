@@ -27,6 +27,9 @@ deployment guides, architecture references, and CNCF project material.
 
 Runtime, Kubernetes Operator, Helm, and CLI documentation are assembled from
 their canonical repositories during the documentation build.
+Agent Harness documentation is assembled from its canonical repository too,
+including setup, fleet, terminal UI, desktop release trust, and package
+publishing guides.
 
 ## Build locally
 
@@ -38,7 +41,8 @@ python scripts/prepare_docs.py \
   --runtime ../trussium \
   --operator ../trussium-operator \
   --helm ../trussium-helm \
-  --cli ../trussiumctl
+  --cli ../trussiumctl \
+  --harness ../trussium-agent-harness
 mkdocs serve
 ```
 
