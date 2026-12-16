@@ -152,7 +152,7 @@ common workflow. The links below provide the same entry points with context:
 
 The public components are independently versioned. The current baseline is:
 
-- [Trussium runtime v1.30.0](https://github.com/trussiumhq/trussium/releases/tag/v1.30.0)
+- [Trussium runtime v1.41.0](https://github.com/trussiumhq/trussium/releases/tag/v1.41.0)
 - [Trussium Helm chart v1.3.1](https://github.com/trussiumhq/trussium-helm/releases/tag/v1.3.1)
 - [Trussium Operator v1.0.5](https://github.com/trussiumhq/trussium-operator/releases/tag/v1.0.5)
 - [trussiumctl CLI v1.16.0](https://github.com/trussiumhq/trussiumctl/releases/tag/v1.16.0)
@@ -165,12 +165,14 @@ success status, is included in the v1.27 release line and is documented
 in the Runtime capabilities section.
 
 The [Operator compatibility matrix](operator/COMPATIBILITY.md) records runtime
-`v1.27.0`, `v1.29.1`, and `v1.30.0` as tested with Operator v1.0.5. Runtime
-`v1.30.0` was validated through the operator's Kind lifecycle, upgrade, and
-rollback checks; the runtime release baseline does not imply compatibility with
-other operator or chart versions. Runtime Helm chart v1.3.1 still defaults to
-runtime `1.27.0`; the Operator uses explicit image overrides, so the chart
-default has not changed.
+`v1.27.0`, `v1.29.1`, `v1.30.0`, and `v1.41.0` as tested with Operator v1.0.5.
+Runtime `v1.41.0` was validated in the operator-managed Kind lifecycle, upgrade
+from `v1.27.0`, and rollback checks. This evidence applies to the exact tested
+Operator/runtime combination; it does not imply compatibility with other operator
+or chart versions. Runtime Helm chart v1.3.1 still defaults to runtime `1.27.0`.
+The v1.41.0 image was an explicit Operator-managed override, so the chart default
+has not changed. See the compatibility matrix for the tested configuration and
+validation scope.
 
 ## Project status
 
