@@ -113,7 +113,10 @@ def copy_harness(source_root: Path) -> None:
         "RELEASE_SIGNING.md",
         "PYPI_PUBLISHING.md",
     ):
-        replacements = {"../README.md": "index.md"}
+        replacements = {
+            "../README.md": "index.md",
+            "adr/": f"{source_url}/blob/main/docs/adr/",
+        }
         copy_markdown(
             source_root / "docs" / filename,
             destination / filename,

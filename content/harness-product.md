@@ -15,8 +15,14 @@ services such as a local model provider or MCP sandbox.
   errors alongside each conversation.
 - Supports text and image attachments, Markdown responses, and highlighted
   code output.
-- Connects to local, cloud, or Kubernetes Trussium runtime targets.
-- Connects to a separate MCP sandbox for approved filesystem and command tools.
+- Connects to local, cloud, or Kubernetes Trussium runtime targets, and supports
+  opt-in Cloud Runtime registration and cross-device session sync.
+- Connects to a separate MCP sandbox (defaulting to the Rust
+  `trussium-mcp-sandbox-rs` service) for approved filesystem, command, browser,
+  and desktop tools, or provisions ephemeral Kubernetes [Cloud Sandboxes](cloud-sandboxes.md).
+- Includes run-scoped file checkpoints with reversible undo, first-run setup
+  verification (`/api/setup/verify`), and reusable workflows with `sha256`
+  skill pinning and explicit trust/revoke controls.
 - Offers a browser UI and a Tauri desktop shell. The desktop shell connects to
   a running harness service; it does not bundle the Python runtime or model
   services.
