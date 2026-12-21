@@ -131,6 +131,7 @@ nav:
       - Product architecture: harness-product.md
       - Architecture and local setup: agent-harness.md
       - Self-hosted deployment: harness/SELF_HOSTED_DEPLOYMENT.md
+      - Cloud sandboxes and runtime sync: cloud-sandboxes.md
       - Fleet computer use: harness/FLEET_AND_OBSERVABILITY.md
       - Terminal UI: harness/CLI.md
       - Desktop release trust: harness/RELEASE_SIGNING.md
