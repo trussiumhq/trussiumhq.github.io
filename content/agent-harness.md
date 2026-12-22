@@ -136,6 +136,36 @@ When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deploy
 - **Pod security hardening:** runs as non-root with `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, all Linux capabilities dropped, and `/var/lib/trussium-harness` (backed by a PVC when `persistence.enabled: true`, otherwise `emptyDir`) plus an `emptyDir` mounted at `/tmp`.
 - **Status reporting:** the operator populates `status.harnessUrl` with the internal Service URL and `status.harnessReady` once at least one harness replica is ready.
 
+### Multi-Worker Fleet (`TrussiumSandbox` with `spec.harnessRef`)
+
+To attach additional isolated worker sandboxes to a master `TrussiumRuntime` Harness, create `TrussiumSandbox` resources pointing to it with `spec.harnessRef.name`:
+
+```yaml
+apiVersion: runtime.trussium.io/v1alpha1
+kind: TrussiumSandbox
+metadata:
+  name: worker-alpha
+  namespace: trussium-system
+spec:
+  projectId: proj-alpha
+  enforceNetworkPolicy: true
+  harnessRef:
+    name: trussium-dev
+  tokenSecretRef:
+    name: worker-alpha-token
+    key: token
+  approvalSecretRef:
+    name: harness-fleet-approval
+    key: secret
+```
+
+When reconciled with `spec.harnessRef`, the operator:
+
+- **Enforces `NetworkPolicy` isolation:** restricts ingress on port `8080` to the referenced Harness pods (`app.kubernetes.io/instance: <harnessRef.name>`) when `enforceNetworkPolicy: true`.
+- **Injects worker secrets:** mounts `MCP_SANDBOX_TOKEN` from `tokenSecretRef` and `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef` into the sandbox container.
+- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`http://<name>.<namespace>.svc.cluster.local:8080/v1/mcp`) with the target Harness `/api/nodes` endpoint during reconciliation.
+- **Deregisters via finalizer on deletion:** attaches a finalizer so deleting the `TrussiumSandbox` CR automatically deregisters the worker node from the Harness before finalizing removal.
+
 ## Install and develop
 
 - [Harness README and local setup](https://github.com/trussiumhq/trussium-agent-harness#readme)
