@@ -143,6 +143,17 @@ When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deploy
 - [Downloads](https://trussiumhq.com/download)
 - [Releases and platform availability](https://github.com/trussiumhq/trussium-agent-harness/releases)
 
+## Fleet computers on a local network
+
+The Harness can discover MCP Sandbox computers advertised with mDNS/DNS-SD on
+the same local network. Discovery only lists untrusted hints; connect to each
+computer explicitly and authenticate it before selecting it for a run. mDNS
+does not cross routers or VLANs, and Wi-Fi client isolation or multicast
+filtering can prevent discovery. Manual endpoint entry remains available.
+
+- [Harness Fleet setup and troubleshooting](https://github.com/trussiumhq/trussium-agent-harness/blob/main/docs/FLEET_AND_OBSERVABILITY.md)
+- [MCP Sandbox Fleet setup, listener and firewall requirements](https://github.com/trussiumhq/trussium-mcp-sandbox/blob/main/docs/FLEET_SETUP.md)
+
 Native installers and their verification state vary by release and platform.
 Checksums and GitHub build provenance establish artifact integrity and build
 origin; they are not equivalent to operating-system code signing. Check the
