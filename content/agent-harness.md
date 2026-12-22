@@ -107,6 +107,17 @@ spec:
     enabled: true
     codingModel: qwen2.5-coder:7b
     visionModel: qwen2.5-vl:7b
+    persistence:
+      enabled: true
+      existingClaim: ""
+      storageClassName: ""
+      size: 5Gi
+    fleet:
+      enabled: true
+      autoRegisterMCPSandbox: true
+      approvalSecretRef:
+        name: harness-fleet-approval
+        key: secret
 ```
 
 When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deployment (`<name>-harness`), a `ClusterIP` Service, and a `NetworkPolicy` (enabled by default; disable with `spec.harness.networkPolicy.enabled: false`):
@@ -114,11 +125,15 @@ When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deploy
 - **Auto-wired environment variables:**
   - `TRUSSIUM_URL`: internal cluster URL for the managed `TrussiumRuntime` Service.
   - `TRUSSIUM_HARNESS_DB`: `/var/lib/trussium-harness/harness.db` for local SQLite state.
+  - `TRUSSIUM_HARNESS_FLEET_FILE`: `/var/lib/trussium-harness/fleet_nodes.json` when `spec.harness.fleet.enabled: true`.
   - `MCP_SANDBOX_URL` and `MCP_SANDBOX_TOKEN`: injected automatically when `spec.mcpSandbox.enabled: true` (referencing the sandbox Secret).
+  - `SANDBOX_FLEET_APPROVAL_SECRET`: injected from `spec.harness.fleet.approvalSecretRef` when configured.
   - `TRUSSIUM_CODING_MODEL` and `TRUSSIUM_VISION_MODEL`: set when `spec.harness.codingModel` or `spec.harness.visionModel` are specified.
+- **Persistent storage (`spec.harness.persistence`):** when `enabled: true`, the operator mounts a `PersistentVolumeClaim` at `/var/lib/trussium-harness` (reusing `existingClaim` if set, or creating one with `storageClassName` and `size`) and switches the Deployment strategy to `Recreate` so SQLite state is not accessed by overlapping pods during rollouts.
+- **Fleet auto-registration (`spec.harness.fleet`):** when `enabled: true` and `autoRegisterMCPSandbox: true` (with `spec.mcpSandbox.enabled: true`), the operator writes `fleet_nodes.json` with an auto-registered `mcp_url` pointing to `http://<name>-mcp-sandbox.<ns>.svc.cluster.local:<port>/v1/mcp` and injects `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef`.
 - **Service and probes:** exposes a `ClusterIP` Service on port `8787` (configurable via `spec.harness.port`) with HTTP liveness and readiness probes on `/health/live`.
 - **NetworkPolicy isolation:** restricts ingress to port `8787` and limits egress to the managed runtime Service, the managed MCP Sandbox Service (when enabled), and cluster DNS (TCP/UDP port `53`).
-- **Pod security hardening:** runs as non-root with `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, all Linux capabilities dropped, and `emptyDir` volumes mounted at `/var/lib/trussium-harness` and `/tmp`.
+- **Pod security hardening:** runs as non-root with `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, all Linux capabilities dropped, and `/var/lib/trussium-harness` (backed by a PVC when `persistence.enabled: true`, otherwise `emptyDir`) plus an `emptyDir` mounted at `/tmp`.
 - **Status reporting:** the operator populates `status.harnessUrl` with the internal Service URL and `status.harnessReady` once at least one harness replica is ready.
 
 ## Install and develop
