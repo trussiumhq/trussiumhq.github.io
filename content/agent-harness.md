@@ -83,6 +83,44 @@ workflows can run without the Sandbox; tool calls require it to be running and
 approved. For Kubernetes-isolated ephemeral sandboxes and GitHub PR handoff,
 see [Cloud Sandboxes & Runtime Sync](cloud-sandboxes.md).
 
+## Deploying Harness with Trussium Operator (`spec.harness`)
+
+When running on Kubernetes, the Trussium Operator can deploy and wire `trussium-agent-harness` alongside the runtime from a single `TrussiumRuntime` manifest:
+
+```yaml
+apiVersion: runtime.trussium.io/v1alpha1
+kind: TrussiumRuntime
+metadata:
+  name: trussium-dev
+  namespace: trussium-system
+spec:
+  image:
+    repository: ghcr.io/trussiumhq/trussium
+    tag: v1.41.0
+  provider:
+    name: ollama
+    endpoint: http://ollama.trussium-system.svc.cluster.local:11434
+    model: qwen2.5-coder:7b
+  mcpSandbox:
+    enabled: true
+  harness:
+    enabled: true
+    codingModel: qwen2.5-coder:7b
+    visionModel: qwen2.5-vl:7b
+```
+
+When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deployment (`<name>-harness`), a `ClusterIP` Service, and a `NetworkPolicy` (enabled by default; disable with `spec.harness.networkPolicy.enabled: false`):
+
+- **Auto-wired environment variables:**
+  - `TRUSSIUM_URL`: internal cluster URL for the managed `TrussiumRuntime` Service.
+  - `TRUSSIUM_HARNESS_DB`: `/var/lib/trussium-harness/harness.db` for local SQLite state.
+  - `MCP_SANDBOX_URL` and `MCP_SANDBOX_TOKEN`: injected automatically when `spec.mcpSandbox.enabled: true` (referencing the sandbox Secret).
+  - `TRUSSIUM_CODING_MODEL` and `TRUSSIUM_VISION_MODEL`: set when `spec.harness.codingModel` or `spec.harness.visionModel` are specified.
+- **Service and probes:** exposes a `ClusterIP` Service on port `8787` (configurable via `spec.harness.port`) with HTTP liveness and readiness probes on `/health/live`.
+- **NetworkPolicy isolation:** restricts ingress to port `8787` and limits egress to the managed runtime Service, the managed MCP Sandbox Service (when enabled), and cluster DNS (TCP/UDP port `53`).
+- **Pod security hardening:** runs as non-root with `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, all Linux capabilities dropped, and `emptyDir` volumes mounted at `/var/lib/trussium-harness` and `/tmp`.
+- **Status reporting:** the operator populates `status.harnessUrl` with the internal Service URL and `status.harnessReady` once at least one harness replica is ready.
+
 ## Install and develop
 
 - [Harness README and local setup](https://github.com/trussiumhq/trussium-agent-harness#readme)
