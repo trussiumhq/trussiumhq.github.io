@@ -45,6 +45,12 @@ Follow the [harness README](https://github.com/trussiumhq/trussium-agent-harness
 for development setup, and the [self-hosted deployment guide](https://github.com/trussiumhq/trussium-agent-harness/blob/main/docs/SELF_HOSTED_DEPLOYMENT.md)
 for deployment guidance.
 
+The MCP Sandbox is a separate Rust service installed on each computer that
+should run tools. For current release assets, local-network discovery, explicit
+pairing, trusted-TLS requirements, service management, and its intended macOS
+11.0-and-later support range for Intel and Apple Silicon, see the [Sandbox
+fleet setup guide](https://github.com/trussiumhq/trussium-mcp-sandbox/blob/main/docs/FLEET_SETUP.md).
+
 Download source and hosted UI bundles from the
 [latest stable release](https://github.com/trussiumhq/trussium-agent-harness/releases/latest).
 Native installer availability and trust status vary by platform and release.

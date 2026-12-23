@@ -45,6 +45,11 @@ jobs:
         with:
           repository: trussiumhq/trussium-agent-harness
           path: upstream/harness
+      - name: Check out MCP Sandbox documentation
+        uses: actions/checkout@v7
+        with:
+          repository: trussiumhq/trussium-mcp-sandbox
+          path: upstream/sandbox
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -59,6 +64,7 @@ jobs:
           --helm upstream/helm
           --cli upstream/cli
           --harness upstream/harness
+          --sandbox upstream/sandbox
       - name: Build site
         run: mkdocs build --strict
       - name: Set custom domain
