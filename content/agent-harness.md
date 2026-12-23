@@ -116,7 +116,7 @@ Harness still validates the worker certificate and authenticates with the
 per-node token and approval secret. The worker remains a separate deployment;
 the Harness can run in-cluster or outside it only when network routing, DNS,
 and the certificate SAN support that path. See the [MCP Sandbox fleet and
-Kubernetes setup](sandbox/FLEET_SETUP.md#kubernetes-worker) for the current
+Kubernetes setup](sandbox/FLEET_SETUP.md#configure-a-node) for the current
 deployment contract and limits.
 
 ### Worker update status

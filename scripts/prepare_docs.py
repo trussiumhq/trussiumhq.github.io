@@ -143,6 +143,7 @@ def copy_sandbox(source_root: Path) -> None:
         destination / "index.md",
         {
             "](rust/)": f"]({source_url}/tree/main/rust)",
+            "](deploy/kubernetes.yaml)": f"]({source_url}/blob/main/deploy/kubernetes.yaml)",
         },
         source_url,
     )
