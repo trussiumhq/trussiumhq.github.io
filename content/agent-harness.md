@@ -51,10 +51,20 @@ appropriate authentication, TLS, and network controls.
 
 ## Tool-enabled setup (MCP Sandbox)
 
-Filesystem, shell, browser, and desktop tools require the separate Rust-based
-MCP Sandbox. Install it on the computer that should perform those actions; the
-Harness does not install or start worker Sandboxes. Use a platform artifact
-listed in the [Sandbox releases](https://github.com/trussiumhq/trussium-mcp-sandbox/releases)
+For a local worker on the same computer, install the Harness package and run
+`trussium setup`. This downloads the matching Rust-based MCP Sandbox worker,
+checks its published checksum, guides workspace selection, starts the worker
+and Harness services, and saves the generated local credential in Harness
+settings. No environment exports or token copying are needed. The integrated
+worker listens on loopback only; it is not advertised to the LAN.
+
+```bash
+python -m pip install --upgrade trussium-agent-harness
+trussium setup
+```
+
+For another computer, install the worker from the
+[Sandbox releases](https://github.com/trussiumhq/trussium-mcp-sandbox/releases)
 and follow its included `FLEET_SETUP.md`. The release archive setup scripts
 install a per-user service on Linux/macOS and a per-user scheduled task on
 Windows. The macOS `.pkg`, when present in a release, installs a LaunchAgent

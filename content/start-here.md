@@ -50,26 +50,25 @@ the runtime connects to the configured provider.
 ## 5. Add the Harness or tools when needed
 
 The Harness provides projects, sessions, provider settings, and run review. It
-is available as a Python package for Python 3.12 or newer:
+is available as a Python package for Python 3.11 or newer:
 
 ```bash
 python -m pip install --upgrade trussium-agent-harness
-trussium serve
+trussium setup
 ```
 
-The harness serves its UI at `http://127.0.0.1:8787` and can connect to the
-runtime at port `9000`.
+The guided setup installs and starts the local MCP Sandbox worker, configures
+its local connection automatically, and opens the Harness at
+`http://127.0.0.1:8787`. The local worker is restricted to this computer.
 
 ### Enable tool execution
 
-Chat and model-only workflows do not require the MCP Sandbox. Agent runs that
-use filesystem, shell, browser, or other MCP tools require the separately
-installed [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
-on the computer that should run those tools. Check the
+Chat and model-only workflows do not require the MCP Sandbox. To run tools on
+another computer, install the [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
+there using its platform package or release archive. Check the
 [Sandbox releases](https://github.com/trussiumhq/trussium-mcp-sandbox/releases)
 for platform artifacts and use the included `FLEET_SETUP.md`; artifact
-availability is specific to each release. The Harness does not install or
-start a worker Sandbox.
+availability is specific to each release.
 
 The Sandbox can advertise itself on the local network. Discovery does not
 authenticate a computer or grant it access. In Harness **Settings → Fleet**,
