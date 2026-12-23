@@ -193,7 +193,7 @@ When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deploy
   - `SANDBOX_FLEET_APPROVAL_SECRET`: injected from `spec.harness.fleet.approvalSecretRef` when configured.
   - `TRUSSIUM_CODING_MODEL` and `TRUSSIUM_VISION_MODEL`: set when `spec.harness.codingModel` or `spec.harness.visionModel` are specified.
 - **Persistent storage (`spec.harness.persistence`):** when `enabled: true`, the operator mounts a `PersistentVolumeClaim` at `/var/lib/trussium-harness` (reusing `existingClaim` if set, or creating one with `storageClassName` and `size`) and switches the Deployment strategy to `Recreate` so SQLite state is not accessed by overlapping pods during rollouts.
-- **Fleet auto-registration (`spec.harness.fleet`):** when `enabled: true` and `autoRegisterMCPSandbox: true` (with `spec.mcpSandbox.enabled: true`), the operator writes `fleet_nodes.json` with an auto-registered `mcp_url` pointing to `http://<name>-mcp-sandbox.<ns>.svc.cluster.local:<port>/v1/mcp` and injects `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef`.
+- **Fleet auto-registration (`spec.harness.fleet`):** when `enabled: true` and `autoRegisterMCPSandbox: true` (with `spec.mcpSandbox.enabled: true`), the operator writes `fleet_nodes.json` with an auto-registered `mcp_url` pointing to the stable Service DNS name. It uses `https://<name>-mcp-sandbox.<ns>.svc.cluster.local:<port>/v1/mcp` when `spec.mcpSandbox.tls` is configured; otherwise it uses HTTP only when `spec.mcpSandbox.allowInsecureHTTP: true` explicitly acknowledges plaintext traffic. The operator injects `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef`.
 - **Service and probes:** exposes a `ClusterIP` Service on port `8787` (configurable via `spec.harness.port`) with HTTP liveness and readiness probes on `/health/live`.
 - **NetworkPolicy isolation:** restricts ingress to port `8787` and limits egress to the managed runtime Service, the managed MCP Sandbox Service (when enabled), and cluster DNS (TCP/UDP port `53`).
 - **Pod security hardening:** runs as non-root with `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, all Linux capabilities dropped, and `/var/lib/trussium-harness` (backed by a PVC when `persistence.enabled: true`, otherwise `emptyDir`) plus an `emptyDir` mounted at `/tmp`.
@@ -226,7 +226,7 @@ When reconciled with `spec.harnessRef`, the operator:
 
 - **Enforces `NetworkPolicy` isolation:** restricts ingress on port `8080` to the referenced Harness pods (`app.kubernetes.io/instance: <harnessRef.name>`) when `enforceNetworkPolicy: true`.
 - **Injects worker secrets:** mounts `MCP_SANDBOX_TOKEN` from `tokenSecretRef` and `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef` into the sandbox container.
-- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`http://<name>.<namespace>.svc.cluster.local:8080/v1/mcp`) with the target Harness `/api/nodes` endpoint during reconciliation.
+- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`https://<name>.<namespace>.svc.cluster.local:8080/v1/mcp` when `spec.tls` is configured, or HTTP only with `spec.allowInsecureHTTP: true`) with the target Harness `/api/nodes` endpoint during reconciliation. Configure the Harness to trust the issuing CA for HTTPS.
 - **Deregisters via finalizer on deletion:** attaches a finalizer so deleting the `TrussiumSandbox` CR automatically deregisters the worker node from the Harness before finalizing removal.
 
 ## Install and develop

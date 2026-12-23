@@ -7,7 +7,7 @@ This guide covers deploying **Trussium Agent Harness** and its companion service
 | Service | Default Port | Purpose |
 | --- | --- | --- |
 | `trussium-agent-harness` | `8787` | FastAPI backend, SQLite store, and React Web UI |
-| `trussium-mcp-sandbox` | `8080` | Sandboxed filesystem/shell MCP tool server |
+| `trussium-mcp-sandbox` | `8080` | Rust worker for approved workspace, browser, and desktop MCP tools |
 | `ollama` | `11434` | Local LLM & vision model runtime (optional if using cloud providers only) |
 
 ## Prerequisites
@@ -29,21 +29,33 @@ uv pip install -e .
 cd ui && npm ci && npm run build && cd ..
 ```
 
-## 2. Start the MCP Sandbox
+## 2. Install the MCP Sandbox worker
 
-```bash
-git clone https://github.com/trussiumhq/trussium-mcp-sandbox.git
-cd trussium-mcp-sandbox
-uv venv .venv
-uv pip install -e .
+The supported worker is the Rust release from the
+[Sandbox releases page](https://github.com/trussiumhq/trussium-mcp-sandbox/releases).
+Choose the asset for the worker's operating system and architecture and verify
+its published SHA-256 checksum. The worker is a separate service on each
+computer; installing the Harness does not install it.
 
-WORKSPACE_ROOT=/path/to/your/workspace \
-MCP_SANDBOX_TOKEN=change-me-to-a-strong-token \
-  .venv/bin/trussium-mcp-sandbox --port 8080
-```
+- **Linux:** install the `.deb` package, then run
+  `sudo trussium-mcp-sandbox-install`. It creates a per-user service, generates
+  unique credentials, and starts the worker.
+- **Windows:** install the MSI, then run
+  `& "$env:ProgramFiles\Trussium\McpSandbox\install-worker.ps1"` in
+  PowerShell. The guided setup creates a per-user scheduled task.
+- **macOS:** install the matching Intel or Apple Silicon `.pkg`. It creates
+  and starts a LaunchAgent for the logged-in user. The current package is not
+  signed or notarized by Apple, so macOS may warn or block installation.
 
-> [!IMPORTANT]
-> Always set `MCP_SANDBOX_TOKEN` in production and configure the matching token in **Settings → Runtime** (`mcp_sandbox_token`) inside the Harness UI.
+The installer creates a unique node ID and credentials in a protected local
+configuration file. Do not paste those credentials into a command line or
+commit the file. Before using one-time pairing, configure a certificate that
+the Harness trusts and whose subject alternative name matches the worker's
+endpoint hostname. Pairing fails closed over HTTP. If trusted HTTPS is not
+configured, HTTP traffic is unencrypted; use it only on a trusted private LAN
+and use the documented manual registration flow. For listener, firewall,
+discovery, pairing, and update details, follow the
+[Sandbox fleet setup guide](https://github.com/trussiumhq/trussium-mcp-sandbox/blob/main/docs/FLEET_SETUP.md).
 
 ## 3. Start Local Models (Optional)
 
