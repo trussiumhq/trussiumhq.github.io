@@ -42,7 +42,17 @@ nav:
       - Manage deployments with trussiumctl: cli/index.md
       - Integrate MCP tools: runtime/MCP.md
       - Build an agent workflow: agent-workflows.md
+      - Set up MCP Sandbox workers: sandbox/FLEET_SETUP.md
       - Operate in production: runtime/HEALTH.md
+  - MCP Sandbox:
+      - Overview: sandbox/index.md
+      - Fleet and Kubernetes setup: sandbox/FLEET_SETUP.md
+      - Runtime integration: sandbox/TRUSSIUM_INTEGRATION.md
+      - Rust migration: sandbox/RUST_MIGRATION.md
+      - Roadmap: sandbox/ROADMAP.md
+      - Architecture decisions:
+          - Incremental Rust service: sandbox/adr/0001-incremental-rust-service.md
+          - Secure fleet pairing and updates: sandbox/adr/0002-secure-fleet-pairing-and-updates.md
   - Runtime:
       - Overview: runtime/index.md
       - Architecture: runtime/architecture.md

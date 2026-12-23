@@ -64,19 +64,29 @@ runtime at port `9000`.
 
 Chat and model-only workflows do not require the MCP Sandbox. Agent runs that
 use filesystem, shell, browser, or other MCP tools require the separately
-installed [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox):
+installed [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
+on the computer that should run those tools. Check the
+[Sandbox releases](https://github.com/trussiumhq/trussium-mcp-sandbox/releases)
+for platform artifacts and use the included `FLEET_SETUP.md`; artifact
+availability is specific to each release. The Harness does not install or
+start a worker Sandbox.
 
-```bash
-git clone https://github.com/trussiumhq/trussium-mcp-sandbox.git
-cd trussium-mcp-sandbox
-mkdir -p workspace
-MCP_SANDBOX_TOKEN=dev-sandbox-token docker compose up --build
-```
+The Sandbox can advertise itself on the local network. Discovery does not
+authenticate a computer or grant it access. In Harness **Settings → Fleet**,
+select a discovered computer and explicitly pair it using the short-lived code
+shown by the Sandbox's local `pair-code` command. Pairing requires HTTPS with
+a system-trusted certificate whose SAN matches the discovered endpoint
+hostname. The installers can use a certificate and key you already have, but
+do not provision a trusted certificate. Pairing fails closed over HTTP. If you
+cannot provide trusted TLS, manual credential entry is available for a trusted
+private network; HTTP traffic is unencrypted. Keep the service off the public
+internet.
 
-In Harness Settings, set the MCP endpoint to
-`http://127.0.0.1:8080/v1/mcp` and configure the same token. The Harness does
-not install or start the Sandbox. Review the Sandbox security boundaries and
-keep approvals enabled before allowing tool calls.
+mDNS discovery works only on the same multicast-enabled local link and may be
+blocked by Wi-Fi isolation, firewalls, or multicast filtering. Manual endpoint
+entry remains available when discovery cannot reach a worker. For install,
+service-management, firewall, and macOS compatibility details, see the
+[Sandbox fleet setup guide](https://github.com/trussiumhq/trussium-mcp-sandbox/blob/main/docs/FLEET_SETUP.md).
 
 ## What is available
 
