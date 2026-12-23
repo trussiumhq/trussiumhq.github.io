@@ -19,8 +19,9 @@ runtime policy.
 The harness service listens on port `8787` by default, the runtime on `9000`,
 the MCP Sandbox on `8080`, and Ollama on `11434`. These services may run on
 different machines if their network and authentication settings permit it.
-The desktop shell connects to a harness service; it does not bundle the
-runtime, sandbox, or model services.
+Native desktop installers bundle the Harness service and Rust MCP Sandbox
+worker for local use. The Trussium Runtime, Ollama, and hosted model services
+remain separate.
 
 ## Data and provider configuration
 
@@ -51,12 +52,13 @@ appropriate authentication, TLS, and network controls.
 
 ## Tool-enabled setup (MCP Sandbox)
 
-For a local worker on the same computer, install the Harness package and run
-`trussium setup`. This downloads the matching Rust-based MCP Sandbox worker,
-checks its published checksum, guides workspace selection, starts the worker
-and Harness services, and saves the generated local credential in Harness
-settings. No environment exports or token copying are needed. The integrated
-worker listens on loopback only; it is not advertised to the LAN.
+For a no-command local setup, install the native package from the
+[downloads page](https://trussiumhq.com/download). On first launch, it creates
+the default workspace, installs and starts the bundled Rust worker, starts the
+Harness service, verifies the worker, and saves its generated credential in
+Harness settings. No Python install, environment exports, or token copying are
+needed. The integrated worker listens on loopback only; it is not advertised
+to the LAN. Python CLI users can instead run `trussium setup`.
 
 ```bash
 python -m pip install --upgrade trussium-agent-harness
