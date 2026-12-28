@@ -19,8 +19,9 @@ runtime policy.
 The harness service listens on port `8787` by default, the runtime on `9000`,
 the MCP Sandbox on `8080`, and Ollama on `11434`. These services may run on
 different machines if their network and authentication settings permit it.
-The desktop shell connects to a harness service; it does not bundle the Python
-backend, runtime, sandbox, or model services.
+Native desktop installers bundle the Harness service and Rust MCP Sandbox
+worker for local use. The Trussium Runtime, Ollama, and hosted model services
+remain separate.
 
 ## Data and provider configuration
 
@@ -49,39 +50,113 @@ appropriate authentication, TLS, and network controls.
   skills by `sha256` digest and enforce explicit **Trust** / **Revoke** state
   so unverified or modified skill definitions cannot execute silently.
 
-## Tool-enabled setup (MCP Sandbox Rust cutover)
+## Tool-enabled setup (MCP Sandbox)
 
-Start the separate MCP Sandbox before using filesystem, shell, browser, or
-other MCP tools:
+For a no-command local setup, install the native package from the
+[downloads page](https://trussiumhq.com/download). On first launch, it creates
+the default workspace, installs and starts the bundled Rust worker, starts the
+Harness service, verifies the worker, and saves its generated credential in
+Harness settings. No Python install, environment exports, or token copying are
+needed. The integrated worker listens on loopback only; it is not advertised
+to the LAN. Python CLI users can instead run `trussium setup`.
 
 ```bash
-mkdir -p workspace
-MCP_SANDBOX_TOKEN=dev-sandbox-token docker compose up --build
+python -m pip install --upgrade trussium-agent-harness
+trussium setup
 ```
 
-`Dockerfile`, `compose.yaml`, and `deploy/kubernetes.yaml` now default to the
-Rust service (`trussium-mcp-sandbox-rs`), while `Dockerfile.python` is preserved
-for the Python + Playwright Chromium image. Measured CI parity benchmarks show
-`15.19 ms` startup and `7.93 MiB` RSS for the Rust binary compared to
-`1561.67 ms` startup and `65.28 MiB` RSS for the Python service.
+For another computer, install the worker from the
+[Sandbox releases](https://github.com/trussiumhq/trussium-mcp-sandbox/releases)
+and follow its included `FLEET_SETUP.md`. The release archive setup scripts
+install a per-user service on Linux/macOS and a per-user scheduled task on
+Windows. The macOS `.pkg`, when present in a release, installs a LaunchAgent
+for the logged-in user. The current macOS package workflow does not sign or
+notarize the package, so macOS may warn or block installation; a checksum
+confirms download integrity but does not establish publisher trust.
+Availability of each installer is release-specific.
 
-Key Rust Sandbox capabilities and flags:
+For a development-only Docker setup, see the Sandbox repository. Do not use a
+placeholder token such as `dev-sandbox-token` for a reachable or shared
+service.
 
-- **Direct HTTPS/TLS:** set both `SANDBOX_TLS_CERTFILE` and
-  `SANDBOX_TLS_KEYFILE` (PEM files) to serve HTTPS directly and advertise
-  `https` over mDNS.
-- **Browser automation (`--features browser`):** uses `chromiumoxide` over CDP
-  and exposes authenticated `WS /v1/browser/stream` when Chrome/Chromium is
-  available.
-- **Desktop automation (`--features desktop`):** exposes `desktop_*` tools
-  only when `SANDBOX_ENABLE_DESKTOP=true` is set and permitted by
-  `SANDBOX_ALLOWED_TOOLS`.
+### LAN discovery and explicit pairing
 
-Configure the Harness MCP endpoint as
-`http://127.0.0.1:8080/v1/mcp` and use the same token. Chat and model-only
-workflows can run without the Sandbox; tool calls require it to be running and
-approved. For Kubernetes-isolated ephemeral sandboxes and GitHub PR handoff,
-see [Cloud Sandboxes & Runtime Sync](cloud-sandboxes.md).
+On a local network, the Rust Sandbox can advertise an mDNS/DNS-SD record when
+it has a stable node ID and bearer token. Discovery is only an unauthenticated
+hint: it does not connect a node, grant tools, or select a run target. In
+**Settings → Fleet**, choose the discovered node and pair it explicitly. The
+Harness verifies the authenticated node identity before saving it. Manual
+endpoint entry remains available when discovery is unavailable.
+
+On the Sandbox computer, run `manage-worker.sh pair-code` from a release
+archive, `manage-worker.ps1 pair-code` on Windows, or
+`trussium-mcp-sandbox-manage pair-code` after a macOS package install. The
+short-lived code expires after five minutes and can be claimed once. Pairing
+requires HTTPS with a certificate trusted by the Harness and a subject
+alternative name matching the unique DNS-SD endpoint hostname. Installers can
+accept paths to an existing certificate and private key; they do not issue or
+install trusted certificates. Pairing fails closed over HTTP. There is no
+first-contact trust bypass.
+
+Installers generate per-node credentials and store them in a protected
+per-user configuration file. Do not copy that file or its credentials into
+the Harness. If a trusted certificate is not available, the service can still
+be used with the manual credential flow on a trusted private network, but
+traffic over HTTP is unencrypted and can expose credentials and tool data to
+other devices on that network. Do not expose the Sandbox listener directly to
+the public internet.
+
+mDNS works only on the same multicast-enabled local link. It does not require
+an internet gateway, but it normally does not cross routers or VLANs. Wi-Fi
+client isolation, firewall rules, or multicast filtering can block discovery;
+manual endpoint entry is the fallback. A discovered or offline node is never
+silently substituted for the selected run target.
+
+For Kubernetes workers, use the stable ClusterIP Service DNS endpoint and
+verified HTTPS instead of mDNS. Service DNS is routing, not node identity: the
+Harness still validates the worker certificate and authenticates with the
+per-node token and approval secret. The worker remains a separate deployment;
+the Harness can run in-cluster or outside it only when network routing, DNS,
+and the certificate SAN support that path. See the [MCP Sandbox fleet and
+Kubernetes setup](sandbox/FLEET_SETUP.md#configure-a-node) for the current
+deployment contract and limits.
+
+### Worker update status
+
+The Harness includes an explicit, selected-worker update flow. Fleet UI and
+`trussium fleet update NODE_ID --confirm` relay the platform-matched signed
+manifest and executable from the latest Sandbox GitHub release. The worker
+requires verified HTTPS, a saved approval secret, and its supervised updater;
+it independently verifies the Ed25519 signature and artifact metadata before
+staging. It restarts and checks its node identity and expected version, with
+rollback if that health check fails. A worker restart briefly interrupts that
+node; no zero-downtime behavior is claimed. A LAN relay lets a worker receive
+the bytes through the Harness even when the worker itself has no internet
+access. The update flow is implemented, while release-workflow results and
+end-to-end installed-package activation/rollback still need validation before
+being described as release-verified.
+
+The Sandbox defaults to a limited file-tool allowlist. Browser and desktop
+control require an appropriate binary build and explicit tool allowlist and
+host permissions. See the [Sandbox fleet setup, capabilities, and network
+requirements](https://github.com/trussiumhq/trussium-mcp-sandbox/blob/main/docs/FLEET_SETUP.md).
+Chat and model-only workflows can run without the Sandbox. For Kubernetes
+isolated ephemeral sandboxes and GitHub PR handoff, see
+[Cloud Sandboxes & Runtime Sync](cloud-sandboxes.md).
+
+### macOS support status
+
+The compatibility target is the full macOS range beginning at 11.0 and
+continuing through every later supported macOS release, including macOS 11,
+12, 13, 14, 15, and newer releases. It covers Intel (`x86_64`) and Apple
+Silicon (`arm64`) where each OS release supports that architecture. The Sandbox release workflow builds separate
+Intel (`x86_64`) and Apple Silicon (`arm64`) artifacts on macOS 15 runners
+with a macOS 11.0 minimum deployment target. CI checks the binary metadata and
+runs the build/test suite on macOS 15; it does not execute the installer and
+service on macOS 11.7.4. Treat the full 11+ range as the compatibility target,
+with old-version package/runtime validation still pending until the packaged
+service is tested on an actual macOS 11.7.4 machine. Check each release for
+the artifacts actually published.
 
 ## Deploying Harness with Trussium Operator (`spec.harness`)
 
@@ -130,7 +205,7 @@ When `spec.harness.enabled` is `true`, the operator reconciles a hardened Deploy
   - `SANDBOX_FLEET_APPROVAL_SECRET`: injected from `spec.harness.fleet.approvalSecretRef` when configured.
   - `TRUSSIUM_CODING_MODEL` and `TRUSSIUM_VISION_MODEL`: set when `spec.harness.codingModel` or `spec.harness.visionModel` are specified.
 - **Persistent storage (`spec.harness.persistence`):** when `enabled: true`, the operator mounts a `PersistentVolumeClaim` at `/var/lib/trussium-harness` (reusing `existingClaim` if set, or creating one with `storageClassName` and `size`) and switches the Deployment strategy to `Recreate` so SQLite state is not accessed by overlapping pods during rollouts.
-- **Fleet auto-registration (`spec.harness.fleet`):** when `enabled: true` and `autoRegisterMCPSandbox: true` (with `spec.mcpSandbox.enabled: true`), the operator writes `fleet_nodes.json` with an auto-registered `mcp_url` pointing to `http://<name>-mcp-sandbox.<ns>.svc.cluster.local:<port>/v1/mcp` and injects `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef`.
+- **Fleet auto-registration (`spec.harness.fleet`):** when `enabled: true` and `autoRegisterMCPSandbox: true` (with `spec.mcpSandbox.enabled: true`), the operator writes `fleet_nodes.json` with an auto-registered `mcp_url` pointing to the stable Service DNS name. It uses `https://<name>-mcp-sandbox.<ns>.svc.cluster.local:<port>/v1/mcp` when `spec.mcpSandbox.tls` is configured; otherwise it uses HTTP only when `spec.mcpSandbox.allowInsecureHTTP: true` explicitly acknowledges plaintext traffic. The operator injects `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef`.
 - **Service and probes:** exposes a `ClusterIP` Service on port `8787` (configurable via `spec.harness.port`) with HTTP liveness and readiness probes on `/health/live`.
 - **NetworkPolicy isolation:** restricts ingress to port `8787` and limits egress to the managed runtime Service, the managed MCP Sandbox Service (when enabled), and cluster DNS (TCP/UDP port `53`).
 - **Pod security hardening:** runs as non-root with `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, all Linux capabilities dropped, and `/var/lib/trussium-harness` (backed by a PVC when `persistence.enabled: true`, otherwise `emptyDir`) plus an `emptyDir` mounted at `/tmp`.
@@ -163,7 +238,7 @@ When reconciled with `spec.harnessRef`, the operator:
 
 - **Enforces `NetworkPolicy` isolation:** restricts ingress on port `8080` to the referenced Harness pods (`app.kubernetes.io/instance: <harnessRef.name>`) when `enforceNetworkPolicy: true`.
 - **Injects worker secrets:** mounts `MCP_SANDBOX_TOKEN` from `tokenSecretRef` and `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef` into the sandbox container.
-- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`http://<name>.<namespace>.svc.cluster.local:8080/v1/mcp`) with the target Harness `/api/nodes` endpoint during reconciliation.
+- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`https://<name>.<namespace>.svc.cluster.local:8080/v1/mcp` when `spec.tls` is configured, or HTTP only with `spec.allowInsecureHTTP: true`) with the target Harness `/api/nodes` endpoint during reconciliation. Configure the Harness to trust the issuing CA for HTTPS.
 - **Deregisters via finalizer on deletion:** attaches a finalizer so deleting the `TrussiumSandbox` CR automatically deregisters the worker node from the Harness before finalizing removal.
 
 ## Install and develop

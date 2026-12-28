@@ -50,33 +50,42 @@ the runtime connects to the configured provider.
 ## 5. Add the Harness or tools when needed
 
 The Harness provides projects, sessions, provider settings, and run review. It
-is available as a Python package for Python 3.12 or newer:
+is available as a Python package for Python 3.11 or newer:
 
 ```bash
 python -m pip install --upgrade trussium-agent-harness
-trussium serve
+trussium setup
 ```
 
-The harness serves its UI at `http://127.0.0.1:8787` and can connect to the
-runtime at port `9000`.
+The guided setup installs and starts the local MCP Sandbox worker, configures
+its local connection automatically, and opens the Harness at
+`http://127.0.0.1:8787`. The local worker is restricted to this computer.
 
 ### Enable tool execution
 
-Chat and model-only workflows do not require the MCP Sandbox. Agent runs that
-use filesystem, shell, browser, or other MCP tools require the separately
-installed [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox):
+Chat and model-only workflows do not require the MCP Sandbox. To run tools on
+another computer, install the [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
+there using its platform package or release archive. Check the
+[Sandbox releases](https://github.com/trussiumhq/trussium-mcp-sandbox/releases)
+for platform artifacts and use the included `FLEET_SETUP.md`; artifact
+availability is specific to each release.
 
-```bash
-git clone https://github.com/trussiumhq/trussium-mcp-sandbox.git
-cd trussium-mcp-sandbox
-mkdir -p workspace
-MCP_SANDBOX_TOKEN=dev-sandbox-token docker compose up --build
-```
+The Sandbox can advertise itself on the local network. Discovery does not
+authenticate a computer or grant it access. In Harness **Settings → Fleet**,
+select a discovered computer and explicitly pair it using the short-lived code
+shown by the Sandbox's local `pair-code` command. Pairing requires HTTPS with
+a system-trusted certificate whose SAN matches the discovered endpoint
+hostname. The installers can use a certificate and key you already have, but
+do not provision a trusted certificate. Pairing fails closed over HTTP. If you
+cannot provide trusted TLS, manual credential entry is available for a trusted
+private network; HTTP traffic is unencrypted. Keep the service off the public
+internet.
 
-In Harness Settings, set the MCP endpoint to
-`http://127.0.0.1:8080/v1/mcp` and configure the same token. The Harness does
-not install or start the Sandbox. Review the Sandbox security boundaries and
-keep approvals enabled before allowing tool calls.
+mDNS discovery works only on the same multicast-enabled local link and may be
+blocked by Wi-Fi isolation, firewalls, or multicast filtering. Manual endpoint
+entry remains available when discovery cannot reach a worker. For install,
+service-management, firewall, and macOS compatibility details, see the
+[Sandbox fleet setup guide](https://github.com/trussiumhq/trussium-mcp-sandbox/blob/main/docs/FLEET_SETUP.md).
 
 ## What is available
 

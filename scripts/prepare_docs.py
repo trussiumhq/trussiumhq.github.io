@@ -125,6 +125,30 @@ def copy_harness(source_root: Path) -> None:
         )
 
 
+def copy_sandbox(source_root: Path) -> None:
+    """Publish the supported MCP Sandbox worker and Kubernetes guidance."""
+    destination = SITE / "sandbox"
+    docs = source_root / "docs"
+    shutil.copytree(docs, destination, dirs_exist_ok=True)
+    source_url = "https://github.com/trussiumhq/trussium-mcp-sandbox"
+    for document in destination.rglob("*.md"):
+        copy_markdown(
+            document,
+            document,
+            replacements={"../README.md": "index.md"},
+            source_url=source_url,
+        )
+    copy_markdown(
+        source_root / "README.md",
+        destination / "index.md",
+        {
+            "](rust/)": f"]({source_url}/tree/main/rust)",
+            "](deploy/kubernetes.yaml)": f"]({source_url}/blob/main/deploy/kubernetes.yaml)",
+        },
+        source_url,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runtime", type=Path, required=True)
@@ -132,6 +156,7 @@ def main() -> None:
     parser.add_argument("--helm", type=Path, required=True)
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--harness", type=Path, required=True)
+    parser.add_argument("--sandbox", type=Path, required=True)
     arguments = parser.parse_args()
 
     if SITE.exists():
@@ -183,6 +208,7 @@ def main() -> None:
         "https://github.com/trussiumhq/trussiumctl",
     )
     copy_harness(arguments.harness)
+    copy_sandbox(arguments.sandbox)
 
 
 if __name__ == "__main__":
