@@ -107,6 +107,8 @@ def copy_harness(source_root: Path) -> None:
     # release trust. Design references and implementation-status snapshots stay
     # in the source repository rather than the product navigation.
     for filename in (
+        "AGENT_ENGINEERING.md",
+        "INSTALLATION.md",
         "SELF_HOSTED_DEPLOYMENT.md",
         "FLEET_AND_OBSERVABILITY.md",
         "CLI.md",
