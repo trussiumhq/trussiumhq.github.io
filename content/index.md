@@ -65,6 +65,15 @@ sessions, and reviewing agent runs. It connects to a separately running
 Trussium Runtime and optional tools; it does not bundle model services.
 Download availability and installer verification status are release-specific.
 
+### MCP Sandbox
+
+The [Trussium MCP Sandbox](https://github.com/trussiumhq/trussium-mcp-sandbox)
+is the Rust worker service (`trussium-mcp-sandbox-rs`) for approved workspace,
+command, browser, and desktop MCP tools. It runs separately on each machine or
+in Kubernetes and supports explicit LAN pairing, per-node credentials, and
+signed updates. See the [MCP Sandbox overview](sandbox/index.md) and
+[fleet setup guide](sandbox/FLEET_SETUP.md).
+
 ### Trussium Cloud
 
 The [Trussium Cloud website](https://trussiumhq.com) hosts the product portal
@@ -152,9 +161,9 @@ common workflow. The links below provide the same entry points with context:
 
 The public components are independently versioned. The current baseline is:
 
-- [Trussium runtime v1.41.0](https://github.com/trussiumhq/trussium/releases/tag/v1.41.0)
-- [Trussium Helm chart v1.3.1](https://github.com/trussiumhq/trussium-helm/releases/tag/v1.3.1)
-- [Trussium Operator v1.0.5](https://github.com/trussiumhq/trussium-operator/releases/tag/v1.0.5)
+- [Trussium runtime v1.43.1](https://github.com/trussiumhq/trussium/releases/tag/v1.43.1)
+- [Trussium Helm chart v1.7.0](https://github.com/trussiumhq/trussium-helm/releases/tag/v1.7.0)
+- [Trussium Operator v1.14.0](https://github.com/trussiumhq/trussium-operator/releases/tag/v1.14.0)
 - [trussiumctl CLI v1.16.0](https://github.com/trussiumhq/trussiumctl/releases/tag/v1.16.0)
 
 The runtime, chart, operator, and CLI remain independently versioned components;
@@ -164,15 +173,11 @@ input schemas, cursor pagination, lifecycle notifications, and explicit tool
 success status, is included in the v1.27 release line and is documented
 in the Runtime capabilities section.
 
-The [Operator compatibility matrix](operator/COMPATIBILITY.md) records runtime
-`v1.27.0`, `v1.29.1`, `v1.30.0`, and `v1.41.0` as tested with Operator v1.0.5.
-Runtime `v1.41.0` was validated in the operator-managed Kind lifecycle, upgrade
-from `v1.27.0`, and rollback checks. This evidence applies to the exact tested
-Operator/runtime combination; it does not imply compatibility with other operator
-or chart versions. Runtime Helm chart v1.3.1 still defaults to runtime `1.27.0`.
-The v1.41.0 image was an explicit Operator-managed override, so the chart default
-has not changed. See the compatibility matrix for the tested configuration and
-validation scope.
+See the [Operator compatibility matrix](operator/COMPATIBILITY.md) and
+[Helm compatibility matrix](helm/COMPATIBILITY.md) for the exact tested
+Operator (`v1.14.0`), Helm chart (`v1.7.0`), and runtime (`v1.43.1`)
+combinations, upgrade checks, and current chart defaults. Compatibility
+evidence applies only to the exact tested versions recorded in each matrix.
 
 ## Project status
 

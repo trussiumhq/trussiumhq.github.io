@@ -15,6 +15,7 @@ deployment guides, architecture references, and CNCF project material.
 ## Included documentation
 
 - Trussium Agent Harness
+- Trussium MCP Sandbox
 - Trussium Runtime
 - Kubernetes Operator
 - Helm charts
@@ -25,11 +26,12 @@ deployment guides, architecture references, and CNCF project material.
 - CNCF Sandbox application material
 - Contributing, governance, security, and code of conduct
 
-Runtime, Kubernetes Operator, Helm, and CLI documentation are assembled from
-their canonical repositories during the documentation build.
-Agent Harness documentation is assembled from its canonical repository too,
-including setup, fleet, terminal UI, desktop release trust, and package
-publishing guides.
+Runtime, Kubernetes Operator, Helm, CLI, Agent Harness, and MCP Sandbox
+documentation are assembled from their canonical repositories during the
+documentation build. Agent Harness documentation includes setup, fleet,
+terminal UI, desktop release trust, and package publishing guides; MCP Sandbox
+documentation includes fleet and Kubernetes setup, runtime integration, and
+Rust migration notes.
 
 ## Build locally
 
@@ -42,7 +44,8 @@ python scripts/prepare_docs.py \
   --operator ../trussium-operator \
   --helm ../trussium-helm \
   --cli ../trussiumctl \
-  --harness ../trussium-agent-harness
+  --harness ../trussium-agent-harness \
+  --sandbox ../trussium-mcp-sandbox
 mkdocs serve
 ```
 

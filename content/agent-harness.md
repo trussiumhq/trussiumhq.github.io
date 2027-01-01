@@ -48,12 +48,15 @@ appropriate authentication, TLS, and network controls.
   runtime, provider, and MCP Sandbox connectivity during initial setup.
 - **Reusable workflows & skill pinning:** reusable workflows pin referenced
   skills by `sha256` digest and enforce explicit **Trust** / **Revoke** state
-  so unverified or modified skill definitions cannot execute silently.
+  so unverified or modified skill definitions cannot execute silently. See the
+  [workflows and skills guide](https://github.com/trussiumhq/trussium-agent-harness/blob/main/docs/WORKFLOWS_AND_SKILLS.md).
 
 ## Tool-enabled setup (MCP Sandbox)
 
 For a no-command local setup, install the native package from the
-[downloads page](https://trussiumhq.com/download). On first launch, it creates
+[downloads page](https://trussiumhq.com/download) (or run `trussium desktop` to
+open that page, or `trussium desktop install` to download, verify, and launch
+the latest stable installer). On first launch, it creates
 the default workspace, installs and starts the bundled Rust worker, starts the
 Harness service, verifies the worker, and saves its generated credential in
 Harness settings. No Python install, environment exports, or token copying are
@@ -88,8 +91,11 @@ hint: it does not connect a node, grant tools, or select a run target. In
 Harness verifies the authenticated node identity before saving it. Manual
 endpoint entry remains available when discovery is unavailable.
 
-On the Sandbox computer, run `manage-worker.sh pair-code` from a release
-archive, `manage-worker.ps1 pair-code` on Windows, or
+Before pairing, configure a certificate trusted by the Harness using
+`manage-worker.sh set-tls CERT KEY` (or `manage-worker.ps1 set-tls CERT KEY` on
+Windows), which enables HTTPS and restarts the worker. Then on the Sandbox
+computer, run `manage-worker.sh pair-code` from a release archive,
+`manage-worker.ps1 pair-code` on Windows, or
 `trussium-mcp-sandbox-manage pair-code` after a macOS package install. The
 short-lived code expires after five minutes and can be claimed once. Pairing
 requires HTTPS with a certificate trusted by the Harness and a subject
@@ -123,18 +129,28 @@ deployment contract and limits.
 
 ### Worker update status
 
-The Harness includes an explicit, selected-worker update flow. Fleet UI and
-`trussium fleet update NODE_ID --confirm` relay the platform-matched signed
-manifest and executable from the latest Sandbox GitHub release. The worker
-requires verified HTTPS, a saved approval secret, and its supervised updater;
-it independently verifies the Ed25519 signature and artifact metadata before
-staging. It restarts and checks its node identity and expected version, with
-rollback if that health check fails. A worker restart briefly interrupts that
-node; no zero-downtime behavior is claimed. A LAN relay lets a worker receive
-the bytes through the Harness even when the worker itself has no internet
-access. The update flow is implemented, while release-workflow results and
-end-to-end installed-package activation/rollback still need validation before
-being described as release-verified.
+The Harness includes an explicit, selected-worker update flow. Use
+`trussium fleet update-status NODE_ID` to inspect the worker version, platform
+target, update state, and supervised updater availability, then use the Fleet UI
+or `trussium fleet update NODE_ID --confirm` to relay the platform-matched
+signed manifest and executable from the latest Sandbox GitHub release. The
+worker requires verified HTTPS, a saved approval secret, and its supervised
+updater; it independently verifies the Ed25519 signature and artifact metadata
+before staging. It restarts and checks its node identity and expected version,
+with rollback if that health check fails. A worker restart briefly interrupts
+that node; no zero-downtime behavior is claimed. A LAN relay lets a worker
+receive the bytes through the Harness even when the worker itself has no
+internet access. The update flow is implemented, while release-workflow results
+and end-to-end installed-package activation/rollback still need validation
+before being described as release-verified.
+
+Worker update policies are configurable per node (default **Manual**, or opt in
+to **Automatic** or a **Maintenance window** with an IANA timezone and local
+start/end times) via `GET /api/nodes/{node_id}/updates/policy` and
+`PUT /api/nodes/{node_id}/updates/policy` (merged in Harness #347). Automatic
+modes require verified HTTPS (a system-trusted certificate or a configured
+`TRUSSIUM_WORKER_CA_BUNDLE`) and reuse the same explicit worker identity, signed
+manifest, and worker-side verification checks as manual updates.
 
 The Sandbox defaults to a limited file-tool allowlist. Browser and desktop
 control require an appropriate binary build and explicit tool allowlist and
@@ -149,14 +165,17 @@ isolated ephemeral sandboxes and GitHub PR handoff, see
 The compatibility target is the full macOS range beginning at 11.0 and
 continuing through every later supported macOS release, including macOS 11,
 12, 13, 14, 15, and newer releases. It covers Intel (`x86_64`) and Apple
-Silicon (`arm64`) where each OS release supports that architecture. The Sandbox release workflow builds separate
-Intel (`x86_64`) and Apple Silicon (`arm64`) artifacts on macOS 15 runners
-with a macOS 11.0 minimum deployment target. CI checks the binary metadata and
-runs the build/test suite on macOS 15; it does not execute the installer and
-service on macOS 11.7.4. Treat the full 11+ range as the compatibility target,
-with old-version package/runtime validation still pending until the packaged
-service is tested on an actual macOS 11.7.4 machine. Check each release for
-the artifacts actually published.
+Silicon (`arm64`) where each OS release supports that architecture. The Sandbox
+release workflow builds separate Intel (`x86_64`) and Apple Silicon (`arm64`)
+artifacts on macOS 15 runners with a macOS 11.0 minimum deployment target.
+Apple Silicon `arm64` `.pkg` installs have a native CI smoke check (Sandbox PR
+#96 / `v0.21.1`), and the mDNS advertiser async lifecycle issue is fixed
+(`v0.21.2`). CI checks the binary metadata and runs the build/test suite on
+macOS 15; it does not execute the installer and service on macOS 11.7.4. Treat
+the full 11+ range as the compatibility target, with old-version
+package/runtime validation still pending until the packaged service is tested
+on an actual macOS 11.7.4 machine. Check each release for the artifacts
+actually published.
 
 ## Deploying Harness with Trussium Operator (`spec.harness`)
 
@@ -171,7 +190,7 @@ metadata:
 spec:
   image:
     repository: ghcr.io/trussiumhq/trussium
-    tag: v1.41.0
+    tag: v1.43.1
   provider:
     name: ollama
     endpoint: http://ollama.trussium-system.svc.cluster.local:11434
@@ -238,7 +257,7 @@ When reconciled with `spec.harnessRef`, the operator:
 
 - **Enforces `NetworkPolicy` isolation:** restricts ingress on port `8080` to the referenced Harness pods (`app.kubernetes.io/instance: <harnessRef.name>`) when `enforceNetworkPolicy: true`.
 - **Injects worker secrets:** mounts `MCP_SANDBOX_TOKEN` from `tokenSecretRef` and `SANDBOX_FLEET_APPROVAL_SECRET` from `approvalSecretRef` into the sandbox container.
-- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`https://<name>.<namespace>.svc.cluster.local:8080/v1/mcp` when `spec.tls` is configured, or HTTP only with `spec.allowInsecureHTTP: true`) with the target Harness `/api/nodes` endpoint during reconciliation. Configure the Harness to trust the issuing CA for HTTPS.
+- **Registers via `/api/nodes` on reconcile:** registers the worker endpoint (`https://<name>.<namespace>.svc.cluster.local:8080/v1/mcp` when `spec.tls` is configured, or HTTP only with `spec.allowInsecureHTTP: true`) with the target Harness `/api/nodes` endpoint during reconciliation. Configure the Harness to trust the issuing CA for HTTPS by setting `TRUSSIUM_WORKER_CA_BUNDLE` to the PEM CA bundle path.
 - **Deregisters via finalizer on deletion:** attaches a finalizer so deleting the `TrussiumSandbox` CR automatically deregisters the worker node from the Harness before finalizing removal.
 
 ## Install and develop
