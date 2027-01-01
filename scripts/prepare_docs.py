@@ -99,6 +99,8 @@ def copy_harness(source_root: Path) -> None:
         destination / "index.md",
         {
             "![Trussium logo](assets/trussium-logo.svg)": "![Trussium logo](../assets/trussium-logo.svg)",
+            "](AGENT_ENGINEERING.md)": f"]({source_url}/blob/main/docs/AGENT_ENGINEERING.md)",
+            "](INSTALLATION.md)": f"]({source_url}/blob/main/docs/INSTALLATION.md)",
         },
         source_url,
     )
