@@ -73,13 +73,15 @@ availability is specific to each release.
 The Sandbox can advertise itself on the local network. Discovery does not
 authenticate a computer or grant it access. In Harness **Settings → Fleet**,
 select a discovered computer and explicitly pair it using the short-lived code
-shown by the Sandbox's local `pair-code` command. Pairing requires HTTPS with
-a system-trusted certificate whose SAN matches the discovered endpoint
-hostname. The installers can use a certificate and key you already have, but
-do not provision a trusted certificate. Pairing fails closed over HTTP. If you
-cannot provide trusted TLS, manual credential entry is available for a trusted
-private network; HTTP traffic is unencrypted. Keep the service off the public
-internet.
+shown by the Sandbox's local `pair-code` command. Configure a certificate
+trusted by the Harness first using `manage-worker.sh set-tls CERT KEY` (or
+`manage-worker.ps1 set-tls CERT KEY` on Windows), which enables HTTPS and
+restarts the worker. Pairing requires HTTPS with a system-trusted certificate
+whose SAN matches the discovered endpoint hostname. The installers can use a
+certificate and key you already have, but do not provision a trusted
+certificate. Pairing fails closed over HTTP. If you cannot provide trusted TLS,
+manual credential entry is available for a trusted private network; HTTP traffic
+is unencrypted. Keep the service off the public internet.
 
 mDNS discovery works only on the same multicast-enabled local link and may be
 blocked by Wi-Fi isolation, firewalls, or multicast filtering. Manual endpoint

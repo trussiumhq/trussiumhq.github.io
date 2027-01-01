@@ -49,6 +49,10 @@ nav:
       - Fleet and Kubernetes setup: sandbox/FLEET_SETUP.md
       - Runtime integration: sandbox/TRUSSIUM_INTEGRATION.md
       - Rust migration: sandbox/RUST_MIGRATION.md
+      - Roadmap: sandbox/ROADMAP.md
+      - Architecture decisions:
+          - Incremental Rust service: sandbox/adr/0001-incremental-rust-service.md
+          - Secure fleet pairing and updates: sandbox/adr/0002-secure-fleet-pairing-and-updates.md
   - Runtime:
       - Overview: runtime/index.md
       - Architecture: runtime/architecture.md
@@ -135,7 +139,9 @@ nav:
   - Agent Harness:
       - Overview: harness/index.md
       - Product architecture: harness-product.md
+      - Installation and pairing: harness/INSTALLATION.md
       - Architecture and local setup: agent-harness.md
+      - Agent engineering: harness/AGENT_ENGINEERING.md
       - Self-hosted deployment: harness/SELF_HOSTED_DEPLOYMENT.md
       - Cloud sandboxes and runtime sync: cloud-sandboxes.md
       - Fleet computer use: harness/FLEET_AND_OBSERVABILITY.md

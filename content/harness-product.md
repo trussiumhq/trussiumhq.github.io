@@ -23,9 +23,9 @@ services such as a local model provider or MCP sandbox.
 - Includes run-scoped file checkpoints with reversible undo, first-run setup
   verification (`/api/setup/verify`), and reusable workflows with `sha256`
   skill pinning and explicit trust/revoke controls.
-- Offers a browser UI and a Tauri desktop shell. The desktop shell connects to
-  a running harness service; it does not bundle the Python runtime or model
-  services.
+- Offers a browser UI and a Tauri desktop shell. Native desktop installers
+  bundle the Python Harness backend and the local Rust MCP Sandbox worker;
+  model services such as Ollama remain separate.
 
 ## Architecture
 
@@ -56,8 +56,9 @@ Download source and hosted UI bundles from the
 Native installer availability and trust status vary by platform and release.
 Checksums and GitHub provenance help verify integrity and build origin, but do
 not mean an installer has platform code signing. macOS signing/notarization is
-not configured yet; Windows is withheld from stable releases until SignPath is
-configured. Unsigned desktop previews are available separately for testing.
+not configured yet; the Windows MSI is published with an `-unsigned.msi`
+filename until SignPath is configured. Unsigned desktop previews are available
+separately for testing.
 
 ## Related Trussium components
 

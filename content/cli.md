@@ -5,6 +5,12 @@ description: Command-line reference for trussium and trussium-agent-harness, inc
 
 # CLI Reference
 
+!!! note "Disambiguation: Runtime vs. Agent Harness `trussium` CLI"
+    This page documents the **`trussium` Runtime CLI** (plus a brief summary of
+    `trussium-agent-harness`). Trussium Agent Harness also exposes a `trussium`
+    CLI (`serve`, `chat`, `config`, `fleet`, `desktop`, `setup`); see the
+    [Agent Harness terminal UI guide](harness/CLI.md) for full details.
+
 ## `trussium` Runtime CLI
 
 - `trussium serve` — Start the Trussium runtime server.

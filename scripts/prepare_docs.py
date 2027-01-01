@@ -97,10 +97,7 @@ def copy_harness(source_root: Path) -> None:
     copy_markdown(
         source_root / "README.md",
         destination / "index.md",
-        {
-            "![Trussium logo](assets/trussium-logo.svg)": "![Trussium logo](../assets/trussium-logo.svg)",
-        },
-        source_url,
+        source_url=source_url,
     )
 
     # Publish product guides that help users install, operate, and understand
